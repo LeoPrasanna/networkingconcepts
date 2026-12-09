@@ -16,6 +16,7 @@
   order.forEach(function (c) { (c.prereqs || []).forEach(function (p) { if (byId[p]) byId[p].unlocks.push(c.id); }); });
   var done = new Set(store.get('nc.done', []));
   var player = null;
+  var N = window.Narrator;
   var main = $('#main'), side = $('#side');
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -110,7 +111,9 @@
       '<nav class="crumbs"><a href="#/">Home</a> / <a href="#/t/' + t.id + '">' + esc(t.title) + '</a> / ' + esc(c.title) + '</nav>' +
       '<header class="c-head"><div class="badges"><span class="b n">#' + c.n + '</span><span class="b">' + esc(c.layer) + '</span><span class="b lvl ' + c.level.toLowerCase() + '">' + c.level + '</span></div>' +
       '<div class="c-title"><h1>' + esc(c.title) + '</h1><button type="button" class="btn mark' + (learned ? ' on' : '') + '" id="mark">' + (learned ? '&#10003; Learned' : 'Mark as learned') + '</button></div>' +
-      '<p class="lead">' + link(c.summary) + '</p></header>' +
+      '<p class="lead">' + link(c.summary) + '</p>' +
+      (N.supported ? '<div class="listen" id="listen"><button type="button" class="btn lbtn" data-l="play"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg> Listen to this lesson</button><button type="button" class="btn lbtn" data-l="pause" hidden>&#10074;&#10074; Pause</button><button type="button" class="btn lbtn" data-l="resume" hidden>&#9654; Resume</button><button type="button" class="btn lbtn" data-l="stop" hidden>&#9632; Stop</button><span class="lstate" aria-live="polite"></span></div>' : '') +
+      '</header>' +
       '<section class="viz" aria-label="Animated diagram"><div id="player"></div></section>' +
       '<div class="c-grid"><div class="c-main">' +
       sec('what', 'What it is', c.what) +
@@ -129,7 +132,8 @@
       '</aside></div>' +
       '<nav class="pager">' + (prev ? '<a href="#/c/' + prev.id + '"><small>← Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="r" href="#/c/' + next.id + '"><small>Next →</small>' + esc(next.title) + '</a>' : '') + '</nav>' +
       '</article>';
-    player = new window.ScenePlayer($('#player'), c.scene, { autoplay: true });
+    player = new window.ScenePlayer($('#player'), c.scene, { autoplay: true, narrator: N });
+    if (N.supported) wireListen(c);
     $('#mark').addEventListener('click', function () {
       if (done.has(c.id)) done.delete(c.id); else done.add(c.id);
       saveDone();
@@ -140,6 +144,62 @@
     main.querySelectorAll('[data-jump]').forEach(function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); var s = document.getElementById(a.getAttribute('data-jump')); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     });
+  }
+
+  // ---------- voice: read the lesson aloud ----------
+  function lessonText(c) {
+    var parts = [c.title + '.', plain(c.summary)];
+    ['what', 'how'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      var copy = el.cloneNode(true);
+      copy.querySelectorAll('pre, table, h2').forEach(function (x) { x.remove(); });
+      parts.push((id === 'what' ? 'What it is. ' : 'How it works. ') + copy.innerText);
+    });
+    if (c.analogy) parts.push('Here is an analogy. ' + plain(c.analogy));
+    if (c.pitfalls && c.pitfalls.length) parts.push('Common pitfalls. ' + c.pitfalls.map(plain).join(' '));
+    return parts.join('\n');
+  }
+  function wireListen(c) {
+    var box = $('#listen'), st = box.querySelector('.lstate');
+    function show(state) {
+      box.querySelector('[data-l=play]').hidden = state !== 'idle';
+      box.querySelector('[data-l=pause]').hidden = state !== 'speaking';
+      box.querySelector('[data-l=resume]').hidden = state !== 'paused';
+      box.querySelector('[data-l=stop]').hidden = state === 'idle';
+      st.textContent = state === 'speaking' ? 'Reading…' : state === 'paused' ? 'Paused' : '';
+      box.classList.toggle('on', state !== 'idle');
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-l]'); if (!b) return;
+      var a = b.getAttribute('data-l');
+      if (a === 'play') {
+        if (player && player.playing) player.pause();
+        show('speaking');
+        N.speak(lessonText(c)).then(function () { if (box.isConnected && !N.paused) show('idle'); });
+      } else if (a === 'pause') { N.pause(); show('paused'); }
+      else if (a === 'resume') { N.resume(); show('speaking'); }
+      else if (a === 'stop') { N.cancel(); show('idle'); }
+    });
+  }
+  function voiceIcon() {
+    var b = $('#voice'); b.classList.toggle('on', !!N.enabled); b.classList.toggle('muted', !N.enabled);
+  }
+  function renderVoicePanel() {
+    var p = $('#vpanel'), vs = N.list(), cur = N.current();
+    if (!N.supported) { p.innerHTML = '<h3>Voice narration</h3><p class="vnote">This browser doesn’t support speech. Try Chrome, Edge or Safari.</p>'; return; }
+    var hint = N.hasIndianFemale() ? '' : '<p class="vnote">' + (N.hasIndian() ? 'Only a male Indian English voice was found on this device.' : 'No Indian English voice is installed on this device, so the closest English voice is used.') +
+      ' To add one: <b>Windows</b> Settings → Time &amp; language → Speech → Add voices → English (India). <b>macOS</b> System Settings → Accessibility → Spoken Content → System voice → Manage Voices → English (India). <b>Android</b> Settings → Text-to-speech → Google → Install voice data → English (India). Then reload this page.</p>';
+    p.innerHTML = '<h3>Voice narration</h3>' +
+      '<label class="vrow"><input type="checkbox" id="v-on"' + (N.enabled ? ' checked' : '') + '> Read diagram steps aloud while they play</label>' +
+      '<label class="vlbl" for="v-voice">Voice</label><select id="v-voice">' + (vs.length ? vs.map(function (v) { return '<option value="' + esc(v.name) + '"' + (cur && v.name === cur.name ? ' selected' : '') + '>' + esc(N.describe(v)) + '</option>'; }).join('') : '<option>Loading voices…</option>') + '</select>' +
+      '<label class="vlbl" for="v-rate">Speed <span id="v-rate-val">' + N.rate.toFixed(2) + '×</span></label><input type="range" id="v-rate" min="0.7" max="1.3" step="0.05" value="' + N.rate + '">' +
+      '<div class="vbtns"><button type="button" class="btn" id="v-test">Test voice</button><button type="button" class="btn" id="v-stop">Stop speaking</button></div>' + hint +
+      '<p class="vnote">Each concept page also has a <b>Listen to this lesson</b> button that reads the whole explanation, with Pause and Stop.</p>';
+    $('#v-on').addEventListener('change', function () { N.setEnabled(this.checked); voiceIcon(); });
+    $('#v-voice').addEventListener('change', function () { N.setVoice(this.value); });
+    $('#v-rate').addEventListener('input', function () { N.setRate(+this.value); $('#v-rate-val').textContent = (+this.value).toFixed(2) + '×'; });
+    $('#v-test').addEventListener('click', function () { N.speak('Hello! I will explain each networking concept and read every step of the diagrams for you. You can pause or stop me at any time.'); });
+    $('#v-stop').addEventListener('click', function () { N.cancel(); });
   }
 
   function renderMap() {
@@ -222,6 +282,7 @@
   }
   function render() {
     if (player) { player.destroy(); player = null; }
+    if (N) N.cancel();
     var r = route(), title = 'Networking Concepts';
     if (r.page === 'c' && byId[r.id]) { renderConcept(byId[r.id]); title = byId[r.id].title + ' · ' + title; }
     else if (r.page === 't' && trackById[r.id]) { renderTrack(trackById[r.id]); title = trackById[r.id].title + ' · ' + title; }
@@ -254,11 +315,23 @@
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); $('#q').focus(); return; }
+    if (e.key === 'Escape') { N.cancel(); return; }
     var r = route(); if (r.page !== 'c' || !byId[r.id]) return;
     var i = order.indexOf(byId[r.id]);
     if (e.key === 'ArrowRight' && order[i + 1]) location.hash = '#/c/' + order[i + 1].id;
     if (e.key === 'ArrowLeft' && order[i - 1]) location.hash = '#/c/' + order[i - 1].id;
   });
+  $('#voice').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var p = $('#vpanel'), open = p.hidden;
+    if (open) renderVoicePanel();
+    p.hidden = !open; this.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', function (e) {
+    var p = $('#vpanel'); if (!p.hidden && !p.contains(e.target)) { p.hidden = true; $('#voice').setAttribute('aria-expanded', 'false'); }
+  });
+  N.onVoices(function () { if (!$('#vpanel').hidden) renderVoicePanel(); });
+  voiceIcon();
   window.addEventListener('hashchange', render);
   renderSide();
   render();

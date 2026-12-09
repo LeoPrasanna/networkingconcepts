@@ -44,7 +44,25 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: upp
 .topnav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 9px; font-size: 15px; }
 .topnav a:hover, .topnav a.on { color: var(--text); background: var(--panel2); }
 .icon-btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; width: 38px; height: 38px; font-size: 17px; cursor: pointer; }
-#theme { margin-left: auto; }
+#voice { margin-left: auto; }
+#voice .off { display: none; }
+#voice.muted .w1, #voice.muted .w2 { display: none; }
+#voice.muted .off { display: inline; }
+#voice.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.vpanel { position: fixed; top: 64px; right: 16px; z-index: 50; width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 80px); overflow-y: auto; background: var(--panel); border: 1px solid var(--line2); border-radius: 14px; box-shadow: var(--shadow); padding: 16px 18px; font-size: 14.5px; }
+.vpanel h3 { margin: 0 0 10px; font-size: 16px; }
+.vrow { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; cursor: pointer; }
+.vrow input { width: 18px; height: 18px; accent-color: var(--accent); }
+.vlbl { display: block; color: var(--muted); font-size: 13px; margin: 8px 0 4px; }
+.vpanel select, .vpanel input[type=range] { width: 100%; }
+.vpanel select { background: var(--panel2); color: var(--text); border: 1px solid var(--line2); border-radius: 8px; padding: 8px; font: inherit; font-size: 14px; }
+.vbtns { display: flex; gap: 8px; margin: 14px 0 6px; flex-wrap: wrap; }
+.vbtns .btn { padding: 8px 12px; font-size: 14px; }
+.vnote { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.listen { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.lbtn { padding: 8px 14px; font-size: 14px; }
+.listen.on .lbtn[data-l=pause], .listen.on .lbtn[data-l=resume] { border-color: var(--accent); }
+.lstate { color: var(--muted); font-size: 13.5px; }
 #menu { display: none; }
 
 /* ---------- layout ---------- */
@@ -243,3 +261,4 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: upp
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { #side, .top, .viz, .pager { display: none; } .layout { display: block; } }
+.lbtn[hidden], .btn[hidden] { display: none; }

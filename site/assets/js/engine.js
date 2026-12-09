@@ -48,6 +48,7 @@
       this.host = host; this.s = scene; this.steps = scene.steps || [];
       this.i = 0; this.gen = 0; this.playing = false; this.speed = 1;
       this.nodes = {}; this.links = {};
+      this.narr = opts.narrator || null;
       this._build();
       this._applyState(-1);
       this._caption(-1);
@@ -165,9 +166,11 @@
       this._applyState(k - 1);
       this._caption(k);
       this._hl(k);
+      var talk = this.narr && this.narr.enabled && this.narr.supported ? this.narr.speak(st.caption) : null;
       var ps = (st.packets || []).map(function (p) { return self._packet(p, gen); });
-      if (!ps.length) await wait(REDUCED ? 300 : 1300 / this.speed);
-      else await Promise.all(ps);
+      if (talk) ps.push(talk);
+      if (!(st.packets || []).length) ps.push(wait(talk ? 400 : (REDUCED ? 300 : 1300 / this.speed)));
+      await Promise.all(ps);
       if (gen !== this.gen) return;
       this._applyState(k);
       this._hl(k);
@@ -231,12 +234,13 @@
       while (this.playing && gen === this.gen && this.i < this.steps.length) {
         await this._playStep(this.i, gen);
         if (gen !== this.gen) return;
-        if (this.playing && this.i < this.steps.length) await wait(REDUCED ? 700 : 900 / this.speed);
+        if (this.playing && this.i < this.steps.length) await wait(REDUCED ? 700 : (this.narr && this.narr.enabled ? 350 : 900) / this.speed);
       }
       if (gen === this.gen) { this.playing = false; this._btn(); }
     }
     stop() {
       clearTimeout(this._autoT);
+      if (this.narr && this.playing) this.narr.cancel();
       this.gen++; this.playing = false;
       while (this.gp.firstChild) this.gp.removeChild(this.gp.firstChild);
       this._btn();

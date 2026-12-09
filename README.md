@@ -8,6 +8,7 @@ There are **33 concepts in 8 tracks**. Each concept page has:
 - a **Basic** example you can run on a laptop and an **Intermediate** example (servers, cloud, Kubernetes)
 - common pitfalls and "Check yourself" questions
 - **Learn first / Unlocks / Related** cross-links, and an interactive **concept map**
+- **voice narration** (browser speech, prefers an Indian English female voice): a *Listen to this lesson* button with Pause, Resume and Stop, optional spoken diagram steps, and a speaker button in the top bar to turn narration on or off, choose the voice and set the speed
 - links to the **official sources** (IETF RFCs, IEEE 802, ISO/ITU, IANA, NIST)
 
 It has no build step, no framework and no external CDN. It is plain HTML, CSS and JS and runs anywhere.
