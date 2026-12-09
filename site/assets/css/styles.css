@@ -228,9 +228,9 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: upp
 .m-legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
 .lg { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 2px solid; }
 .lg.sel { background: var(--accent); border-color: var(--accent); }
-.lg.in { border-color: var(--accent2); }
-.lg.out { border-color: #f59e0b; }
-.lg.anc { border-color: var(--line2); border-style: dashed; }
+.lg.in { border-color: var(--accent2); border-style: dashed; }
+.lg.out { border-color: #f59e0b; border-style: dotted; }
+.lg.anc { border-color: var(--muted); border-style: dotted; border-width: 1px; }
 .k-in { color: var(--accent2); } .k-out { color: #f59e0b; }
 .m-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 body.wide .layout { grid-template-columns: minmax(0, 1fr); }
@@ -241,12 +241,28 @@ body.wide #main { max-width: none; }
 #map { display: block; margin: 0 auto; }
 .map-wrap { scrollbar-width: thin; }
 .m-head { fill: var(--text); font: 700 13px var(--sans); }
-.m-edge { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
-.m-edge.in { stroke: var(--accent2); }
-.m-edge.out { stroke: #f59e0b; }
-.m-edge.anc { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; opacity: .45; }
-.m-edge.faint { stroke: var(--line2); stroke-width: 1; opacity: .55; }
+.m-edge { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.m-halo { fill: none; stroke: var(--bg2); stroke-width: 8; stroke-linejoin: round; }
+.m-halo.thin { stroke-width: 3; }
+/* learn first: cyan, long dashes flowing INTO the selected concept */
+.m-edge.in { stroke: var(--accent2); stroke-width: 3.2; stroke-dasharray: 14 6; animation: m-flow 1s linear infinite; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent2) 70%, transparent)); }
+/* unlocks: amber, short dashes flowing OUT of the selected concept */
+.m-edge.out { stroke: #f59e0b; stroke-width: 3.2; stroke-dasharray: 6 5; animation: m-flow .8s linear infinite; filter: drop-shadow(0 0 3px rgba(245, 158, 11, .6)); }
+/* earlier steps: thin grey dotted */
+.m-edge.anc { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 1 5; opacity: .7; }
+.m-edge.faint { stroke: var(--line2); stroke-width: 1; opacity: .5; }
+@keyframes m-flow { to { stroke-dashoffset: -20; } }
+.m-comet { stroke: #fff; stroke-width: 1.5; }
+.m-comet.in { fill: var(--accent2); }
+.m-comet.out { fill: #f59e0b; }
+.m-walker { fill: #22c55e; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 6px rgba(34, 197, 94, .9)); }
+#map.walking .m-comet { display: none; }
 .ma-in { fill: var(--accent2); } .ma-out { fill: #f59e0b; } .ma-faint { fill: var(--line2); }
+.m-node.lit rect { stroke: #22c55e !important; stroke-width: 2.6; fill: color-mix(in srgb, #22c55e 22%, var(--panel)) !important; transition: fill .3s; }
+#map.walking .m-node.lit { opacity: 1; }
+.walk { margin: 0 0 8px; padding: 7px 12px; font-size: 13.5px; }
+.walk:disabled { opacity: .7; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .m-edge.in, .m-edge.out { animation: none; } }
 .m-node { cursor: pointer; outline: none; }
 .m-node rect { fill: var(--panel); stroke: color-mix(in srgb, var(--tc) 55%, var(--line)); stroke-width: 1.4; transition: opacity .15s, stroke .15s; }
 .m-node text { fill: var(--text); font: 500 12.5px var(--sans); pointer-events: none; }

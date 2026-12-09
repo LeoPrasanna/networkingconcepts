@@ -229,7 +229,8 @@
   // ---------- concept map ----------
   // Shows only the selected concept's links (prerequisites in, unlocks out), routed through the gaps
   // between boxes so lines never cross a concept. "Show all links" draws the full graph faintly.
-  var mapState = { sel: null, all: false };
+  var mapState = { sel: null, all: false, walk: 0 };
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function ancestors(id) {
     var out = new Set(), stack = (byId[id].prereqs || []).slice();
     while (stack.length) { var p = stack.pop(); if (!out.has(p) && byId[p]) { out.add(p); stack.push.apply(stack, byId[p].prereqs || []); } }
@@ -255,8 +256,8 @@
       '<div class="m-tools"><label class="vrow"><input type="checkbox" id="m-all"' + (mapState.all ? ' checked' : '') + '> Show all links (faint)</label>' +
       '<span class="m-legend"><i class="lg sel"></i>Selected <i class="lg in"></i>Learn first <i class="lg out"></i>Unlocks <i class="lg anc"></i>Earlier steps on the path</span></div>' +
       '<p class="m-hint muted">Swipe sideways to see all 8 tracks. The details appear below the map.</p><div class="m-layout"><div class="map-wrap"><svg id="map" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="group" aria-label="Concept map">' +
-      '<defs><marker id="arr-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-in"/></marker>' +
-      '<marker id="arr-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-out"/></marker>' +
+      '<defs><marker id="arr-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-in"/></marker>' +
+      '<marker id="arr-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-out"/></marker>' +
       '<marker id="arr-faint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-faint"/></marker></defs>' +
       heads + '<g id="m-edges"></g><g>' + nodes + '</g></svg></div><aside class="m-panel card" id="m-panel" aria-live="polite"></aside></div>' + progressBar() + '</article>';
 
@@ -287,7 +288,13 @@
             d = 'M' + xr + ',' + y1 + ' H' + xo + ' V' + ly + ' H' + xv + ' V' + y2 + ' H' + (B.x - 2);
           }
         }
-        return '<path class="m-edge ' + e.cls + '" d="' + d + '"' + (e.cls === 'anc' ? '' : ' marker-end="url(#arr-' + e.cls + ')"') + '/>';
+        var eid = 'e-' + e.a + '-' + e.b;
+        var out = '<path class="m-halo' + (e.cls === 'faint' ? ' thin' : '') + '" d="' + d + '"/>' +
+          '<path id="' + eid + '" class="m-edge ' + e.cls + '" data-a="' + e.a + '" data-b="' + e.b + '" d="' + d + '"' + (e.cls === 'anc' || e.cls === 'faint' ? '' : ' marker-end="url(#arr-' + e.cls + ')"') + '/>';
+        if ((e.cls === 'in' || e.cls === 'out') && !REDUCED) {   // a dot that keeps travelling from topic to topic along the link
+          out += '<circle class="m-comet ' + e.cls + '" r="4.5"><animateMotion dur="1.8s" repeatCount="indefinite" begin="' + ((oi + ii) % 4) * 0.35 + 's"><mpath href="#' + eid + '"/></animateMotion></circle>';
+        }
+        return out;
       }).join('');
     }
     function draw(id) {
@@ -321,21 +328,58 @@
         '<h3>' + esc(c.title) + '</h3><p class="m-sum">' + esc(plain(c.summary)) + '</p><a class="btn primary" href="#/c/' + c.id + '">Open lesson →</a></div>' +
         '<div class="mp-b"><h4>Learn first</h4>' + (c.prereqs && c.prereqs.length ? '<div class="chips">' + c.prereqs.map(chip).join('') + '</div>' : '<p class="muted">Nothing. This is a starting point.</p>') +
         '<h4>Unlocks</h4>' + (c.unlocks.length ? '<div class="chips">' + c.unlocks.map(chip).join('') + '</div>' : '<p class="muted">Nothing depends on it directly.</p>') + '</div>' +
-        '<div class="mp-c"><h4>Full path to here' + (path.length ? ' <span class="muted">(' + path.length + ' concepts' + (todo ? ', ' + todo + ' not yet learned' : ', all learned ✓') + ')</span>' : '') + '</h4>' +
+        '<div class="mp-c">' + (path.length ? '<button type="button" class="btn walk" id="m-walk"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg> Walk the path to ' + esc(c.short || c.title) + '</button>' : '') + '<h4>Full path to here' + (path.length ? ' <span class="muted">(' + path.length + ' concepts' + (todo ? ', ' + todo + ' not yet learned' : ', all learned ✓') + ')</span>' : '') + '</h4>' +
         (path.length ? '<ol class="m-path">' + path.map(function (x) { return '<li class="' + (done.has(x.id) ? 'done' : '') + '"><a href="#/c/' + x.id + '">' + x.n + ' · ' + esc(x.title) + '</a></li>'; }).join('') + '<li class="here">' + c.n + ' · ' + esc(c.title) + '</li></ol>' : '<p class="muted">You can start here.</p>') + '</div>';
     }
+    // Walk the learning path: starting concepts light up, then a dot travels along each link into the next
+    // concept, which lights up when the dot arrives, until the selected concept is reached.
+    function walk(id) {
+      var token = ++mapState.walk, set = ancestors(id); set.add(id);
+      var seq = order.filter(function (x) { return set.has(x.id); });
+      svg.classList.add('walking');
+      svg.querySelectorAll('.m-node').forEach(function (n) { n.classList.remove('lit'); });
+      var btn = $('#m-walk'); if (btn) { btn.disabled = true; btn.lastChild.textContent = ' Walking…'; }
+      var stepMs = REDUCED ? 250 : 950, i = 0;
+      function light(cid) { var n = svg.querySelector('.m-node[data-id="' + cid + '"]'); if (n) n.classList.add('lit'); }
+      function travel(a, b) {
+        var path = document.getElementById('e-' + a + '-' + b); if (!path || REDUCED) return;
+        var len = path.getTotalLength(), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('r', '6'); dot.setAttribute('class', 'm-walker'); gEdges.appendChild(dot);
+        var t0 = performance.now(), dur = stepMs * 0.85;
+        (function tick(now) {
+          if (token !== mapState.walk) { dot.remove(); return; }
+          var f = Math.min(1, (now - t0) / dur), pt = path.getPointAtLength(len * (f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2));
+          dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+          if (f < 1) requestAnimationFrame(tick); else setTimeout(function () { dot.remove(); }, 120);
+        })(t0);
+      }
+      (function next() {
+        if (token !== mapState.walk) return;
+        if (i >= seq.length) {
+          svg.classList.remove('walking');
+          if (btn && btn.isConnected) { btn.disabled = false; btn.lastChild.textContent = ' Walk it again'; }
+          return;
+        }
+        var c = seq[i++], from = (c.prereqs || []).filter(function (p) { return set.has(p); });
+        if (!from.length) { light(c.id); setTimeout(next, stepMs * 0.45); return; }
+        from.forEach(function (p) { travel(p, c.id); });
+        setTimeout(function () { light(c.id); next(); }, stepMs);
+      })();
+    }
     function select(id, keep) {
+      if (keep) { mapState.walk++; svg.classList.remove('walking'); svg.querySelectorAll('.m-node.lit').forEach(function (n) { n.classList.remove('lit'); }); }
       if (keep) { mapState.sel = id; try { history.replaceState(null, '', id ? '#/map/' + id : '#/map'); } catch (e) { /* ignore */ } }
       draw(id); panel(id);
+      var wb = $('#m-walk'); if (wb && keep) wb.addEventListener('click', function () { walk(id); });
     }
     svg.querySelectorAll('.m-node').forEach(function (n) {
       var id = n.getAttribute('data-id');
-      n.addEventListener('mouseenter', function () { select(id, false); });
+      n.addEventListener('mouseenter', function () { if (!svg.classList.contains('walking')) select(id, false); });
       n.addEventListener('click', function () { select(id, true); });
       n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id, true); } });
       n.addEventListener('focus', function () { select(id, false); });
     });
-    svg.addEventListener('mouseleave', function () { select(mapState.sel, false); });
+    svg.addEventListener('mouseleave', function () { if (!svg.classList.contains('walking')) select(mapState.sel, false); });
     $('#m-all').addEventListener('change', function () { mapState.all = this.checked; draw(mapState.sel); });
     var start = selId && byId[selId] ? selId : (mapState.sel && byId[mapState.sel] ? mapState.sel : null);
     select(start, true);
@@ -347,7 +391,7 @@
       '<h2>How each page is built</h2><ul><li><b>Animated diagram</b>: one scenario, broken into steps you can replay.</li><li><b>What it is / How it works</b>: the mental model, in plain language.</li><li><b>Basic example</b>: something you can run on your own laptop today.</li><li><b>Intermediate example</b>: what it looks like on real servers, routers or in the cloud.</li><li><b>Pitfalls and Check yourself</b>: the mistakes people actually make.</li><li><b>Official references</b>: the primary source, not a blog.</li></ul>' +
       '<h2>Who writes the standards?</h2><ul><li><b>IETF RFCs</b>: the internet protocols (IP, TCP, DNS, HTTP, TLS, BGP…). Read them at <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener">rfc-editor.org</a>.</li><li><b>IEEE 802</b>: LAN technologies (Ethernet 802.3, Wi-Fi 802.11, VLANs/bridging 802.1).</li><li><b>ISO / ITU-T</b>: the OSI reference model.</li><li><b>IANA</b>: the registries (port numbers, special address blocks, root zone).</li></ul>' +
       '<h2>Addresses used in examples</h2><p>Examples use the ranges reserved for documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32, ASNs 64496–64511) and private RFC 1918 ranges, so nothing points at a real system.</p>' +
-      (AUDIO ? '<h2>Narration</h2><p>' + esc(AUDIO.credit || 'Narration voice: Amelia by ElevenLabs') + '. Diagram steps use your browser’s built-in voice.</p>' : '') +
+      (AUDIO && Object.keys(AUDIO.lessons || {}).length ? '<h2>Narration</h2><p>' + esc(AUDIO.credit || 'Narration voice: Amelia by ElevenLabs') + '. Diagram steps use your browser’s built-in voice.</p>' : '') +
       '<h2>Your progress</h2><p>Progress is kept only in this browser. ' + progressBar() + '</p><p><button class="btn" id="reset" type="button">Reset progress</button></p></article>';
     $('#reset').addEventListener('click', function () { done = new Set(); saveDone(); renderSide(); renderAbout(); });
   }
