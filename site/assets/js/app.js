@@ -226,55 +226,100 @@
     $('#v-stop').addEventListener('click', function () { N.cancel(); stopAudio(); });
   }
 
-  function renderMap() {
-    var colW = 186, nodeW = 162, nodeH = 36, rowH = 52, top = 64, left = 34;
+  // ---------- concept map ----------
+  // Shows only the selected concept's links (prerequisites in, unlocks out), routed through the gaps
+  // between boxes so lines never cross a concept. "Show all links" draws the full graph faintly.
+  var mapState = { sel: null, all: false };
+  function ancestors(id) {
+    var out = new Set(), stack = (byId[id].prereqs || []).slice();
+    while (stack.length) { var p = stack.pop(); if (!out.has(p) && byId[p]) { out.add(p); stack.push.apply(stack, byId[p].prereqs || []); } }
+    return out;
+  }
+  function renderMap(selId) {
+    var colW = 172, nodeW = 146, nodeH = 36, rowH = 56, top = 70, left = 28, gapY = rowH - nodeH;
     var cols = NC.tracks.map(function (t) { return order.filter(function (c) { return c.track === t.id; }); });
     var maxRows = Math.max.apply(null, cols.map(function (c) { return c.length; }));
-    var W = left + (NC.tracks.length - 1) * colW + nodeW + 20, H = top + maxRows * rowH + 10;
+    var W = left + (NC.tracks.length - 1) * colW + nodeW + 24, H = top + maxRows * rowH + 6;
     var pos = {};
-    cols.forEach(function (list, ci) { list.forEach(function (c, ri) { pos[c.id] = { x: left + ci * colW, y: top + ri * rowH }; }); });
-    var edges = '', nodes = '', heads = '';
-    order.forEach(function (c) {
-      (c.prereqs || []).forEach(function (p) {
-        var a = pos[p], b = pos[c.id], d;
-        if (a.x === b.x) {
-          var y1 = a.y + nodeH / 2, y2 = b.y + nodeH / 2, bend = 16 + Math.min(10, Math.abs(y2 - y1) / 20);
-          d = 'M' + a.x + ',' + y1 + ' C' + (a.x - bend) + ',' + y1 + ' ' + (a.x - bend) + ',' + y2 + ' ' + (a.x - 2) + ',' + y2;
-        } else {
-          var x1 = a.x + nodeW, y1b = a.y + nodeH / 2, x2 = b.x - 2, y2b = b.y + nodeH / 2, mx = (x1 + x2) / 2;
-          d = 'M' + x1 + ',' + y1b + ' C' + mx + ',' + y1b + ' ' + mx + ',' + y2b + ' ' + x2 + ',' + y2b;
-        }
-        edges += '<path class="m-edge" data-a="' + p + '" data-b="' + c.id + '" d="' + d + '" marker-end="url(#arr)"/>';
-      });
-    });
-    NC.tracks.forEach(function (t, ci) {
-      heads += '<g transform="translate(' + (left + ci * colW) + ',24)"><rect width="' + nodeW + '" height="4" rx="2" y="20" fill="' + t.color + '"/><text class="m-head" y="12">' + (ci + 1) + ' · ' + esc(t.short || t.title) + '</text></g>';
-    });
-    order.forEach(function (c) {
+    cols.forEach(function (list, ci) { list.forEach(function (c, ri) { pos[c.id] = { x: left + ci * colW, y: top + ri * rowH, col: ci, row: ri }; }); });
+    var heads = NC.tracks.map(function (t, ci) {
+      return '<g transform="translate(' + (left + ci * colW) + ',22)"><text class="m-head" y="14">' + (ci + 1) + ' · ' + esc(t.short || t.title) + '</text><rect width="' + nodeW + '" height="4" rx="2" y="24" fill="' + t.color + '"/></g>';
+    }).join('');
+    var nodes = order.map(function (c) {
       var p = pos[c.id], t = trackById[c.track];
-      nodes += '<a href="#/c/' + c.id + '"><g class="m-node' + (done.has(c.id) ? ' done' : '') + '" data-id="' + c.id + '" transform="translate(' + p.x + ',' + p.y + ')" style="--tc:' + t.color + '"><rect width="' + nodeW + '" height="' + nodeH + '" rx="10"/><text x="12" y="23"><tspan class="m-n">' + c.n + '</tspan>  ' + esc(c.short || c.title) + (done.has(c.id) ? ' ✓' : '') + '</text><title>' + esc(plain(c.summary)) + '</title></g></a>';
-    });
+      return '<g class="m-node' + (done.has(c.id) ? ' done' : '') + '" data-id="' + c.id + '" tabindex="0" role="button" aria-label="' + esc(c.title) + '" transform="translate(' + p.x + ',' + p.y + ')" style="--tc:' + t.color + '"><rect width="' + nodeW + '" height="' + nodeH + '" rx="10"/><text x="11" y="23"><tspan class="m-n">' + c.n + '</tspan>  ' + esc(c.short || c.title) + (done.has(c.id) ? ' ✓' : '') + '</text></g>';
+    }).join('');
+
     main.innerHTML = '<article class="map-page"><nav class="crumbs"><a href="#/">Home</a> / Concept map</nav><h1>Concept map</h1>' +
-      '<p class="lead">Columns are tracks, read left to right. An arrow means “learn this first”. Hover a concept to see what it depends on and what it unlocks, and click to open it.</p>' +
-      '<div class="map-wrap"><svg id="map" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Map of networking concepts and their prerequisites">' +
-      '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="m-arrow"/></marker></defs>' +
-      heads + '<g>' + edges + '</g><g>' + nodes + '</g></svg></div>' + progressBar() + '</article>';
-    var svg = $('#map');
-    function focus(id) {
+      '<p class="lead">Tracks run left to right in learning order. Pick a concept to see what to learn <b class="k-in">first</b> and what it <b class="k-out">unlocks</b>. The panel lists the full path to it.</p>' +
+      '<div class="m-tools"><label class="vrow"><input type="checkbox" id="m-all"' + (mapState.all ? ' checked' : '') + '> Show all links (faint)</label>' +
+      '<span class="m-legend"><i class="lg sel"></i>Selected <i class="lg in"></i>Learn first <i class="lg out"></i>Unlocks <i class="lg anc"></i>Earlier steps on the path</span></div>' +
+      '<p class="m-hint muted">Swipe sideways to see all 8 tracks. The details appear below the map.</p><div class="m-layout"><div class="map-wrap"><svg id="map" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="group" aria-label="Concept map">' +
+      '<defs><marker id="arr-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-in"/></marker>' +
+      '<marker id="arr-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-out"/></marker>' +
+      '<marker id="arr-faint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-faint"/></marker></defs>' +
+      heads + '<g id="m-edges"></g><g>' + nodes + '</g></svg></div><aside class="m-panel card" id="m-panel" aria-live="polite"></aside></div>' + progressBar() + '</article>';
+
+    var svg = $('#map'), gEdges = $('#m-edges');
+    // Orthogonal route from prerequisite a to concept b, through column gutters and row gaps.
+    function route(aId, bId, lane) {
+      var a = pos[aId], b = pos[bId], y1 = a.y + nodeH / 2, y2 = b.y + nodeH / 2, off = (lane % 4) * 4;
+      if (a.col === b.col) {   // same track: loop out through the left gutter
+        var gx = a.x - 10 - off;
+        return 'M' + a.x + ',' + y1 + ' H' + gx + ' V' + y2 + ' H' + (b.x - 1);
+      }
+      var x1 = a.x + nodeW, x2 = b.x - 1, g1 = x1 + 12 + off, g2 = x2 - 12 - off;
+      if (b.col === a.col + 1) { var gm = (x1 + x2) / 2 + off - 6; return 'M' + x1 + ',' + y1 + ' H' + gm + ' V' + y2 + ' H' + x2; }
+      var laneY = b.y - gapY / 2 + (off - 6) / 2;   // run along the empty gap just above the target row
+      return 'M' + x1 + ',' + y1 + ' H' + g1 + ' V' + laneY + ' H' + g2 + ' V' + y2 + ' H' + x2;
+    }
+    function draw(id) {
+      var html = '', lane = 0;
+      if (mapState.all) order.forEach(function (c) { (c.prereqs || []).forEach(function (p) { html += '<path class="m-edge faint" d="' + route(p, c.id, lane++) + '" marker-end="url(#arr-faint)"/>'; }); });
+      var anc = id ? ancestors(id) : new Set();
+      if (id) {
+        anc.forEach(function (aId) { (byId[aId].prereqs || []).forEach(function (p) { html += '<path class="m-edge anc" d="' + route(p, aId, lane++) + '"/>'; }); });
+        (byId[id].prereqs || []).forEach(function (p, i) { html += '<path class="m-edge in" d="' + route(p, id, i) + '" marker-end="url(#arr-in)"/>'; });
+        byId[id].unlocks.forEach(function (u, i) { html += '<path class="m-edge out" d="' + route(id, u, i) + '" marker-end="url(#arr-out)"/>'; });
+      }
+      gEdges.innerHTML = html;
       svg.classList.toggle('focus', !!id);
-      var keep = new Set(id ? [id] : []);
-      svg.querySelectorAll('.m-edge').forEach(function (e) {
-        var on = id && (e.getAttribute('data-a') === id || e.getAttribute('data-b') === id);
-        e.classList.toggle('on', !!on);
-        if (on) { keep.add(e.getAttribute('data-a')); keep.add(e.getAttribute('data-b')); }
+      svg.querySelectorAll('.m-node').forEach(function (n) {
+        var nid = n.getAttribute('data-id');
+        n.classList.toggle('sel', nid === id);
+        n.classList.toggle('in', !!id && (byId[id].prereqs || []).indexOf(nid) !== -1);
+        n.classList.toggle('out', !!id && byId[id].unlocks.indexOf(nid) !== -1);
+        n.classList.toggle('anc', anc.has(nid) && (byId[id].prereqs || []).indexOf(nid) === -1);
       });
-      svg.querySelectorAll('.m-node').forEach(function (n) { n.classList.toggle('on', keep.has(n.getAttribute('data-id'))); });
+      return anc;
+    }
+    function panel(id) {
+      var p = $('#m-panel');
+      if (!id) { p.innerHTML = '<div class="mp-a"><h3>Pick a concept</h3><p class="muted">Click or tab to any box above. Its prerequisites, what it unlocks, and the full path to it appear here.</p></div>'; return; }
+      var c = byId[id], anc = ancestors(id), path = order.filter(function (x) { return anc.has(x.id); });
+      var todo = path.filter(function (x) { return !done.has(x.id); }).length;
+      p.innerHTML = '<div class="mp-a"><span class="b n" style="background:' + trackById[c.track].color + ';border-color:' + trackById[c.track].color + '">#' + c.n + '</span> <span class="muted">' + esc(trackById[c.track].title) + '</span>' +
+        '<h3>' + esc(c.title) + '</h3><p class="m-sum">' + esc(plain(c.summary)) + '</p><a class="btn primary" href="#/c/' + c.id + '">Open lesson →</a></div>' +
+        '<div class="mp-b"><h4>Learn first</h4>' + (c.prereqs && c.prereqs.length ? '<div class="chips">' + c.prereqs.map(chip).join('') + '</div>' : '<p class="muted">Nothing. This is a starting point.</p>') +
+        '<h4>Unlocks</h4>' + (c.unlocks.length ? '<div class="chips">' + c.unlocks.map(chip).join('') + '</div>' : '<p class="muted">Nothing depends on it directly.</p>') + '</div>' +
+        '<div class="mp-c"><h4>Full path to here' + (path.length ? ' <span class="muted">(' + path.length + ' concepts' + (todo ? ', ' + todo + ' not yet learned' : ', all learned ✓') + ')</span>' : '') + '</h4>' +
+        (path.length ? '<ol class="m-path">' + path.map(function (x) { return '<li class="' + (done.has(x.id) ? 'done' : '') + '"><a href="#/c/' + x.id + '">' + x.n + ' · ' + esc(x.title) + '</a></li>'; }).join('') + '<li class="here">' + c.n + ' · ' + esc(c.title) + '</li></ol>' : '<p class="muted">You can start here.</p>') + '</div>';
+    }
+    function select(id, keep) {
+      if (keep) { mapState.sel = id; try { history.replaceState(null, '', id ? '#/map/' + id : '#/map'); } catch (e) { /* ignore */ } }
+      draw(id); panel(id);
     }
     svg.querySelectorAll('.m-node').forEach(function (n) {
-      n.addEventListener('mouseenter', function () { focus(n.getAttribute('data-id')); });
-      n.addEventListener('focusin', function () { focus(n.getAttribute('data-id')); });
+      var id = n.getAttribute('data-id');
+      n.addEventListener('mouseenter', function () { select(id, false); });
+      n.addEventListener('click', function () { select(id, true); });
+      n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id, true); } });
+      n.addEventListener('focus', function () { select(id, false); });
     });
-    svg.addEventListener('mouseleave', function () { focus(null); });
+    svg.addEventListener('mouseleave', function () { select(mapState.sel, false); });
+    $('#m-all').addEventListener('change', function () { mapState.all = this.checked; draw(mapState.sel); });
+    var start = selId && byId[selId] ? selId : (mapState.sel && byId[mapState.sel] ? mapState.sel : null);
+    select(start, true);
   }
 
   function renderAbout() {
@@ -312,12 +357,13 @@
     var r = route(), title = 'Networking Concepts';
     if (r.page === 'c' && byId[r.id]) { renderConcept(byId[r.id]); title = byId[r.id].title + ' · ' + title; }
     else if (r.page === 't' && trackById[r.id]) { renderTrack(trackById[r.id]); title = trackById[r.id].title + ' · ' + title; }
-    else if (r.page === 'map') { renderMap(); title = 'Concept map · ' + title; }
+    else if (r.page === 'map') { renderMap(r.id); title = 'Concept map · ' + title; }
     else if (r.page === 'about') { renderAbout(); title = 'About · ' + title; }
     else if (r.page === 'home') renderHome();
     else main.innerHTML = '<article class="prose"><h1>Page not found</h1><p><a href="#/">Back to the start</a></p></article>';
     document.title = title;
     document.body.classList.remove('nav-open');
+    document.body.classList.toggle('wide', r.page === 'map');
     document.querySelectorAll('.topnav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#/' + (r.page === 'home' ? '' : r.page)); });
     enhance(); markActive();
     window.scrollTo(0, 0);
