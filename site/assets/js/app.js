@@ -1,0 +1,265 @@
+/* Networking Concepts — router, pages, search, concept map, progress. */
+(function () {
+  'use strict';
+  var NC = window.NC;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  };
+
+  // ---------- index ----------
+  var byId = {}, trackById = {}, order = [];
+  NC.tracks.forEach(function (t, i) { t.idx = i; trackById[t.id] = t; });
+  NC.tracks.forEach(function (t) { NC.concepts.forEach(function (c) { if (c.track === t.id) order.push(c); }); });
+  order.forEach(function (c, i) { c.n = i + 1; c.unlocks = []; byId[c.id] = c; });
+  order.forEach(function (c) { (c.prereqs || []).forEach(function (p) { if (byId[p]) byId[p].unlocks.push(c.id); }); });
+  var done = new Set(store.get('nc.done', []));
+  var player = null;
+  var main = $('#main'), side = $('#side');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function link(html) {
+    return String(html || '').replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, function (m, id, txt) {
+      var c = byId[id];
+      return c ? '<a class="xref" href="#/c/' + id + '" title="' + esc(c.summary.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, function (m2, i2, t2) { return t2 || (byId[i2] ? byId[i2].title : i2); })) + '">' + (txt || c.title) + '</a>' : (txt || id);
+    });
+  }
+  function plain(s) { return String(s || '').replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, function (m, id, t) { return t || (byId[id] ? byId[id].title : id); }); }
+  function chip(id) {
+    var c = byId[id]; if (!c) return '';
+    return '<a class="chip' + (done.has(id) ? ' done' : '') + '" href="#/c/' + id + '" style="--tc:' + trackById[c.track].color + '"><span class="n">' + c.n + '</span>' + esc(c.title) + '</a>';
+  }
+  function saveDone() { store.set('nc.done', Array.from(done)); }
+
+  // ---------- sidebar ----------
+  function renderSide() {
+    var q = ($('#q') && $('#q').value || '').trim().toLowerCase();
+    var html = '';
+    NC.tracks.forEach(function (t) {
+      var list = order.filter(function (c) { return c.track === t.id; });
+      var shown = list.filter(function (c) {
+        if (!q) return true;
+        return (c.title + ' ' + c.id + ' ' + plain(c.summary) + ' ' + (c.aka || []).join(' ')).toLowerCase().indexOf(q) !== -1;
+      });
+      if (!shown.length) return;
+      var d = list.filter(function (c) { return done.has(c.id); }).length;
+      html += '<div class="trk" style="--tc:' + t.color + '"><a class="trk-h" href="#/t/' + t.id + '"><span class="dot"></span>' + esc(t.title) + '<span class="trk-prog">' + d + '/' + list.length + '</span></a><ul>' +
+        shown.map(function (c) {
+          return '<li><a href="#/c/' + c.id + '" data-id="' + c.id + '"><span class="num">' + c.n + '</span><span class="t">' + esc(c.title) + '</span>' + (done.has(c.id) ? '<span class="ck" aria-label="learned">&#10003;</span>' : '') + '</a></li>';
+        }).join('') + '</ul></div>';
+    });
+    $('#nav').innerHTML = html || '<p class="empty">No concept matches “' + esc(q) + '”.</p>';
+    markActive();
+  }
+  function markActive() {
+    var r = route();
+    document.querySelectorAll('#nav a[data-id]').forEach(function (a) { a.classList.toggle('active', r.page === 'c' && a.getAttribute('data-id') === r.id); });
+  }
+
+  // ---------- pages ----------
+  function progressBar() {
+    var pct = Math.round(done.size / order.length * 100);
+    return '<div class="prog"><div class="prog-bar"><span style="width:' + pct + '%"></span></div><span>' + done.size + ' of ' + order.length + ' concepts learned</span></div>';
+  }
+
+  function renderHome() {
+    var nextUp = order.find(function (c) { return !done.has(c.id); }) || order[0];
+    main.innerHTML =
+      '<section class="hero">' +
+      '<p class="eyebrow">Networking 101 → 201</p>' +
+      '<h1>Learn networking from the cable to the cloud.</h1>' +
+      '<p class="lead">' + order.length + ' concepts, each with an animated diagram you can step through, a plain-language explanation, a basic and an intermediate example, and a link to the official standard (RFC, IEEE, ISO).</p>' +
+      '<div class="cta"><a class="btn primary" href="#/c/' + nextUp.id + '">' + (done.size ? 'Continue: ' + esc(nextUp.title) : 'Start with #1 · ' + esc(order[0].title)) + ' →</a><a class="btn" href="#/map">Explore the concept map</a></div>' +
+      progressBar() + '</section>' +
+      '<section class="how"><div class="card"><h3>1 · Follow the path</h3><p>Tracks are ordered so every concept only depends on what came before. “Learn first” on each page tells you what to read beforehand.</p></div>' +
+      '<div class="card"><h3>2 · Watch, then pause</h3><p>Every page has a moving diagram. Use ⏭ to step through one stage at a time and read the caption.</p></div>' +
+      '<div class="card"><h3>3 · Try it, check it</h3><p>Run the example commands on your own machine, answer “Check yourself”, then mark the concept as learned.</p></div></section>' +
+      '<section class="who"><h2>Where should I start?</h2><div class="who-grid">' +
+      '<a class="card" href="#/t/foundations"><b>New to networking</b><span>Start at Foundations and go in order. Plan about 30 minutes per track.</span></a>' +
+      '<a class="card" href="#/t/transport"><b>Developer</b><span>Skim tracks 1–3, then dig into Ports, TCP, DNS, HTTP and TLS.</span></a>' +
+      '<a class="card" href="#/t/routing"><b>DevOps / SRE / Cloud</b><span>Subnets, routing, NAT, firewalls, VPNs and load balancers. These are the ones that cause incidents.</span></a>' +
+      '<a class="card" href="#/c/packet-journey"><b>Interview prep</b><span>Start at the capstone, “What happens when you open a website”, and follow every link out of it.</span></a>' +
+      '</div></section>' +
+      '<section class="tracks"><h2>Learning path</h2>' +
+      NC.tracks.map(function (t) {
+        var list = order.filter(function (c) { return c.track === t.id; });
+        return '<div class="track-card" style="--tc:' + t.color + '"><div class="tc-head"><span class="tc-n">' + (t.idx + 1) + '</span><div><h3><a href="#/t/' + t.id + '">' + esc(t.title) + '</a></h3><p>' + esc(t.blurb) + '</p></div><span class="tc-lvl">' + esc(t.level) + '</span></div><div class="chips">' + list.map(function (c) { return chip(c.id); }).join('') + '</div></div>';
+      }).join('') + '</section>';
+  }
+
+  function renderTrack(t) {
+    var list = order.filter(function (c) { return c.track === t.id; });
+    var prevT = NC.tracks[t.idx - 1], nextT = NC.tracks[t.idx + 1];
+    main.innerHTML = '<article class="track-page" style="--tc:' + t.color + '"><nav class="crumbs"><a href="#/">Home</a> / Track ' + (t.idx + 1) + '</nav>' +
+      '<h1>' + esc(t.title) + '</h1><p class="lead">' + esc(t.blurb) + '</p>' +
+      '<ol class="tlist">' + list.map(function (c) {
+        return '<li><a href="#/c/' + c.id + '" class="' + (done.has(c.id) ? 'done' : '') + '"><span class="num">' + c.n + '</span><div><b>' + esc(c.title) + '</b><span>' + esc(plain(c.summary)) + '</span></div><span class="meta">' + esc(c.layer) + ' · ' + c.level + '</span></a></li>';
+      }).join('') + '</ol>' +
+      '<nav class="pager">' + (prevT ? '<a href="#/t/' + prevT.id + '">← ' + esc(prevT.title) + '</a>' : '<span></span>') + (nextT ? '<a class="r" href="#/t/' + nextT.id + '">' + esc(nextT.title) + ' →</a>' : '') + '</nav></article>';
+  }
+
+  function renderConcept(c) {
+    var t = trackById[c.track], idx = order.indexOf(c), prev = order[idx - 1], next = order[idx + 1];
+    function sec(id, h, body) { return body ? '<section id="' + id + '"><h2>' + h + '</h2>' + link(body) + '</section>' : ''; }
+    function ex(id, tag, e) { return e ? '<section id="' + id + '" class="example"><h2><span class="tag ' + tag.toLowerCase() + '">' + tag + '</span>' + esc(e.title) + '</h2>' + link(e.html) + '</section>' : ''; }
+    function chips(ids, empty) { return ids && ids.length ? '<div class="chips">' + ids.map(chip).join('') + '</div>' : '<p class="muted">' + empty + '</p>'; }
+    var learned = done.has(c.id);
+    main.innerHTML =
+      '<article class="concept" style="--tc:' + t.color + '">' +
+      '<nav class="crumbs"><a href="#/">Home</a> / <a href="#/t/' + t.id + '">' + esc(t.title) + '</a> / ' + esc(c.title) + '</nav>' +
+      '<header class="c-head"><div class="badges"><span class="b n">#' + c.n + '</span><span class="b">' + esc(c.layer) + '</span><span class="b lvl ' + c.level.toLowerCase() + '">' + c.level + '</span></div>' +
+      '<div class="c-title"><h1>' + esc(c.title) + '</h1><button type="button" class="btn mark' + (learned ? ' on' : '') + '" id="mark">' + (learned ? '&#10003; Learned' : 'Mark as learned') + '</button></div>' +
+      '<p class="lead">' + link(c.summary) + '</p></header>' +
+      '<section class="viz" aria-label="Animated diagram"><div id="player"></div></section>' +
+      '<div class="c-grid"><div class="c-main">' +
+      sec('what', 'What it is', c.what) +
+      sec('how', 'How it works', c.how) +
+      (c.analogy ? '<aside class="analogy"><b>Analogy</b><p>' + link(c.analogy) + '</p></aside>' : '') +
+      ex('basic', 'Basic', c.basic) +
+      ex('intermediate', 'Intermediate', c.intermediate) +
+      (c.pitfalls && c.pitfalls.length ? '<section id="pitfalls"><h2>Common pitfalls</h2><ul class="pit">' + c.pitfalls.map(function (p) { return '<li>' + link(p) + '</li>'; }).join('') + '</ul></section>' : '') +
+      (c.check && c.check.length ? '<section id="check"><h2>Check yourself</h2>' + c.check.map(function (q) { return '<details class="q"><summary>' + link(q.q) + '</summary><p>' + link(q.a) + '</p></details>'; }).join('') + '</section>' : '') +
+      '</div><aside class="c-rail">' +
+      '<div class="card"><h3>Learn first</h3>' + chips(c.prereqs, 'Nothing. This is a starting point.') + '</div>' +
+      '<div class="card"><h3>Unlocks</h3>' + chips(c.unlocks, 'Nothing depends on this directly.') + '</div>' +
+      (c.related && c.related.length ? '<div class="card"><h3>Related</h3>' + chips(c.related) + '</div>' : '') +
+      '<div class="card refs"><h3>Official references</h3><ul>' + (c.refs || []).map(function (r) { return '<li><a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.t) + ' <span aria-hidden="true">↗</span></a></li>'; }).join('') + '</ul></div>' +
+      '<div class="card toc"><h3>On this page</h3><a href="#/c/' + c.id + '" data-jump="what">What it is</a><a href="#/c/' + c.id + '" data-jump="how">How it works</a><a href="#/c/' + c.id + '" data-jump="basic">Basic example</a><a href="#/c/' + c.id + '" data-jump="intermediate">Intermediate example</a><a href="#/c/' + c.id + '" data-jump="pitfalls">Pitfalls</a><a href="#/c/' + c.id + '" data-jump="check">Check yourself</a></div>' +
+      '</aside></div>' +
+      '<nav class="pager">' + (prev ? '<a href="#/c/' + prev.id + '"><small>← Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="r" href="#/c/' + next.id + '"><small>Next →</small>' + esc(next.title) + '</a>' : '') + '</nav>' +
+      '</article>';
+    player = new window.ScenePlayer($('#player'), c.scene, { autoplay: true });
+    $('#mark').addEventListener('click', function () {
+      if (done.has(c.id)) done.delete(c.id); else done.add(c.id);
+      saveDone();
+      var on = done.has(c.id);
+      this.classList.toggle('on', on); this.innerHTML = on ? '&#10003; Learned' : 'Mark as learned';
+      renderSide();
+    });
+    main.querySelectorAll('[data-jump]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); var s = document.getElementById(a.getAttribute('data-jump')); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    });
+  }
+
+  function renderMap() {
+    var colW = 186, nodeW = 162, nodeH = 36, rowH = 52, top = 64, left = 34;
+    var cols = NC.tracks.map(function (t) { return order.filter(function (c) { return c.track === t.id; }); });
+    var maxRows = Math.max.apply(null, cols.map(function (c) { return c.length; }));
+    var W = left + (NC.tracks.length - 1) * colW + nodeW + 20, H = top + maxRows * rowH + 10;
+    var pos = {};
+    cols.forEach(function (list, ci) { list.forEach(function (c, ri) { pos[c.id] = { x: left + ci * colW, y: top + ri * rowH }; }); });
+    var edges = '', nodes = '', heads = '';
+    order.forEach(function (c) {
+      (c.prereqs || []).forEach(function (p) {
+        var a = pos[p], b = pos[c.id], d;
+        if (a.x === b.x) {
+          var y1 = a.y + nodeH / 2, y2 = b.y + nodeH / 2, bend = 16 + Math.min(10, Math.abs(y2 - y1) / 20);
+          d = 'M' + a.x + ',' + y1 + ' C' + (a.x - bend) + ',' + y1 + ' ' + (a.x - bend) + ',' + y2 + ' ' + (a.x - 2) + ',' + y2;
+        } else {
+          var x1 = a.x + nodeW, y1b = a.y + nodeH / 2, x2 = b.x - 2, y2b = b.y + nodeH / 2, mx = (x1 + x2) / 2;
+          d = 'M' + x1 + ',' + y1b + ' C' + mx + ',' + y1b + ' ' + mx + ',' + y2b + ' ' + x2 + ',' + y2b;
+        }
+        edges += '<path class="m-edge" data-a="' + p + '" data-b="' + c.id + '" d="' + d + '" marker-end="url(#arr)"/>';
+      });
+    });
+    NC.tracks.forEach(function (t, ci) {
+      heads += '<g transform="translate(' + (left + ci * colW) + ',24)"><rect width="' + nodeW + '" height="4" rx="2" y="20" fill="' + t.color + '"/><text class="m-head" y="12">' + (ci + 1) + ' · ' + esc(t.short || t.title) + '</text></g>';
+    });
+    order.forEach(function (c) {
+      var p = pos[c.id], t = trackById[c.track];
+      nodes += '<a href="#/c/' + c.id + '"><g class="m-node' + (done.has(c.id) ? ' done' : '') + '" data-id="' + c.id + '" transform="translate(' + p.x + ',' + p.y + ')" style="--tc:' + t.color + '"><rect width="' + nodeW + '" height="' + nodeH + '" rx="10"/><text x="12" y="23"><tspan class="m-n">' + c.n + '</tspan>  ' + esc(c.short || c.title) + (done.has(c.id) ? ' ✓' : '') + '</text><title>' + esc(plain(c.summary)) + '</title></g></a>';
+    });
+    main.innerHTML = '<article class="map-page"><nav class="crumbs"><a href="#/">Home</a> / Concept map</nav><h1>Concept map</h1>' +
+      '<p class="lead">Columns are tracks, read left to right. An arrow means “learn this first”. Hover a concept to see what it depends on and what it unlocks, and click to open it.</p>' +
+      '<div class="map-wrap"><svg id="map" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Map of networking concepts and their prerequisites">' +
+      '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="m-arrow"/></marker></defs>' +
+      heads + '<g>' + edges + '</g><g>' + nodes + '</g></svg></div>' + progressBar() + '</article>';
+    var svg = $('#map');
+    function focus(id) {
+      svg.classList.toggle('focus', !!id);
+      var keep = new Set(id ? [id] : []);
+      svg.querySelectorAll('.m-edge').forEach(function (e) {
+        var on = id && (e.getAttribute('data-a') === id || e.getAttribute('data-b') === id);
+        e.classList.toggle('on', !!on);
+        if (on) { keep.add(e.getAttribute('data-a')); keep.add(e.getAttribute('data-b')); }
+      });
+      svg.querySelectorAll('.m-node').forEach(function (n) { n.classList.toggle('on', keep.has(n.getAttribute('data-id'))); });
+    }
+    svg.querySelectorAll('.m-node').forEach(function (n) {
+      n.addEventListener('mouseenter', function () { focus(n.getAttribute('data-id')); });
+      n.addEventListener('focusin', function () { focus(n.getAttribute('data-id')); });
+    });
+    svg.addEventListener('mouseleave', function () { focus(null); });
+  }
+
+  function renderAbout() {
+    main.innerHTML = '<article class="prose"><nav class="crumbs"><a href="#/">Home</a> / About</nav><h1>About this site</h1>' +
+      '<p class="lead">A free, open, visual path through the networking concepts that come up in classes, interviews and production incidents.</p>' +
+      '<h2>How each page is built</h2><ul><li><b>Animated diagram</b>: one scenario, broken into steps you can replay.</li><li><b>What it is / How it works</b>: the mental model, in plain language.</li><li><b>Basic example</b>: something you can run on your own laptop today.</li><li><b>Intermediate example</b>: what it looks like on real servers, routers or in the cloud.</li><li><b>Pitfalls and Check yourself</b>: the mistakes people actually make.</li><li><b>Official references</b>: the primary source, not a blog.</li></ul>' +
+      '<h2>Who writes the standards?</h2><ul><li><b>IETF RFCs</b>: the internet protocols (IP, TCP, DNS, HTTP, TLS, BGP…). Read them at <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener">rfc-editor.org</a>.</li><li><b>IEEE 802</b>: LAN technologies (Ethernet 802.3, Wi-Fi 802.11, VLANs/bridging 802.1).</li><li><b>ISO / ITU-T</b>: the OSI reference model.</li><li><b>IANA</b>: the registries (port numbers, special address blocks, root zone).</li></ul>' +
+      '<h2>Addresses used in examples</h2><p>Examples use the ranges reserved for documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32, ASNs 64496–64511) and private RFC 1918 ranges, so nothing points at a real system.</p>' +
+      '<h2>Your progress</h2><p>Progress is kept only in this browser. ' + progressBar() + '</p><p><button class="btn" id="reset" type="button">Reset progress</button></p></article>';
+    $('#reset').addEventListener('click', function () { done = new Set(); saveDone(); renderSide(); renderAbout(); });
+  }
+
+  // ---------- router ----------
+  function route() {
+    var h = (location.hash || '#/').slice(1), parts = h.split('/').filter(Boolean);
+    return { page: parts[0] || 'home', id: parts[1] };
+  }
+  function enhance() {
+    main.querySelectorAll('pre').forEach(function (pre) {
+      if (pre.querySelector('.copy')) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+      b.addEventListener('click', function () {
+        var txt = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+        var ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200); };
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, function () { b.textContent = 'Select & copy'; }); else b.textContent = 'Select & copy';
+      });
+      pre.appendChild(b);
+    });
+  }
+  function render() {
+    if (player) { player.destroy(); player = null; }
+    var r = route(), title = 'Networking Concepts';
+    if (r.page === 'c' && byId[r.id]) { renderConcept(byId[r.id]); title = byId[r.id].title + ' · ' + title; }
+    else if (r.page === 't' && trackById[r.id]) { renderTrack(trackById[r.id]); title = trackById[r.id].title + ' · ' + title; }
+    else if (r.page === 'map') { renderMap(); title = 'Concept map · ' + title; }
+    else if (r.page === 'about') { renderAbout(); title = 'About · ' + title; }
+    else if (r.page === 'home') renderHome();
+    else main.innerHTML = '<article class="prose"><h1>Page not found</h1><p><a href="#/">Back to the start</a></p></article>';
+    document.title = title;
+    document.body.classList.remove('nav-open');
+    document.querySelectorAll('.topnav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#/' + (r.page === 'home' ? '' : r.page)); });
+    enhance(); markActive();
+    window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+  }
+
+  // ---------- chrome ----------
+  side.innerHTML = '<div class="search"><input id="q" type="search" placeholder="Search concepts  ( / )" aria-label="Search concepts" autocomplete="off"></div><nav id="nav" aria-label="Concepts"></nav>';
+  $('#q').addEventListener('input', renderSide);
+  $('#q').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { var a = $('#nav a[data-id]'); if (a) { location.hash = a.getAttribute('href'); this.blur(); } }
+    if (e.key === 'Escape') { this.value = ''; renderSide(); this.blur(); }
+  });
+  $('#menu').addEventListener('click', function () { document.body.classList.toggle('nav-open'); });
+  $('#scrim').addEventListener('click', function () { document.body.classList.remove('nav-open'); });
+  $('#theme').addEventListener('click', function () {
+    var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', cur); store.set('nc.theme', cur);
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === '/') { e.preventDefault(); $('#q').focus(); return; }
+    var r = route(); if (r.page !== 'c' || !byId[r.id]) return;
+    var i = order.indexOf(byId[r.id]);
+    if (e.key === 'ArrowRight' && order[i + 1]) location.hash = '#/c/' + order[i + 1].id;
+    if (e.key === 'ArrowLeft' && order[i - 1]) location.hash = '#/c/' + order[i - 1].id;
+  });
+  window.addEventListener('hashchange', render);
+  renderSide();
+  render();
+})();

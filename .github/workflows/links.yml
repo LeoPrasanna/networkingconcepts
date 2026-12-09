@@ -1,0 +1,16 @@
+name: Check official reference links
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'   # Mondays 03:00 UTC
+  workflow_dispatch:
+
+jobs:
+  lychee:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --max-concurrency 4 --accept 200,403,429 --exclude 'example\.com|example\.org|example\.net|ifconfig\.me|localhost' 'site/**/*.js' 'site/**/*.html'
+          fail: true
