@@ -77,7 +77,7 @@
         function next() {
           if (tok !== self._tok || i >= chunks.length) { resolve(); return; }
           var u = new SpeechSynthesisUtterance(chunks[i++].trim());
-          if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
+          try { if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN'; } catch (e) { u.lang = 'en-IN'; }
           u.rate = self.rate; u.pitch = 1.05;
           var done = false, guard, ms = Math.max(4000, u.text.length * 120 / self.rate);
           function fin() { if (done) return; done = true; clearTimeout(guard); next(); }
