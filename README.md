@@ -71,3 +71,15 @@ Inside template literals, escape backslashes as `\\` and write `<` as `&lt;` in 
 - Examples use documentation address space only (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32, ASNs 64496–64511) or RFC 1918 private ranges.
 - Learner progress and the theme choice are stored in `localStorage`. Nothing is sent anywhere.
 - The site respects `prefers-reduced-motion`.
+
+## Lesson audio with ElevenLabs (voice: Amelia)
+
+"Listen to this lesson" plays a pre-generated MP3 when one exists in `site/audio/`, and otherwise falls back to the browser's built-in voice. Diagram steps always use the browser voice.
+
+1. Add your key as a repository secret: **Settings → Secrets and variables → Actions → New repository secret**, named `ELEVENLABS_API_KEY`. Never put the key in site code.
+2. Go to **Actions → "Generate lesson audio" → Run workflow**. The default budget is 9,000 characters, which fits the free plan's 10k credits per month.
+3. The workflow commits the MP3s and `site/audio/manifest.json`, then redeploys the site. It also runs on the 2nd of every month and continues where it stopped.
+
+Only lessons whose text changed are regenerated. All 33 lessons together are about 47k characters.
+Free-plan audio is for non-commercial use only and must credit ElevenLabs. The site shows "Voice: Amelia · ElevenLabs" next to the player and on the About page.
+To preview what would be generated without using credits: `node scripts/tts-elevenlabs.mjs --dry-run`.

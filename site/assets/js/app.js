@@ -17,6 +17,11 @@
   var done = new Set(store.get('nc.done', []));
   var player = null;
   var N = window.Narrator;
+  var AUDIO = null, audioEl = null;   // pre-generated ElevenLabs lesson MP3s (audio/manifest.json), if any
+  fetch('audio/manifest.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (m) { AUDIO = m; var r = route(); if (m && r.page === 'c' && byId[r.id] && $('#listen')) wireListen(byId[r.id]); })
+    .catch(function () { /* no audio: browser voice is used */ });
+  function stopAudio() { if (audioEl) { audioEl.pause(); audioEl.src = ''; audioEl = null; } }
   var main = $('#main'), side = $('#side');
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -160,7 +165,12 @@
     return parts.join('\n');
   }
   function wireListen(c) {
-    var box = $('#listen'), st = box.querySelector('.lstate');
+    var old = $('#listen'); if (!old) return;
+    var box = old.cloneNode(true); old.parentNode.replaceChild(box, old);
+    var st = box.querySelector('.lstate');
+    var track = AUDIO && AUDIO.lessons && AUDIO.lessons[c.id];
+    var credit = box.querySelector('.lcredit');
+    if (track && !credit) { credit = document.createElement('span'); credit.className = 'lcredit'; credit.textContent = 'Voice: ' + (AUDIO.voice || 'Amelia') + ' · ElevenLabs'; box.appendChild(credit); }
     function show(state) {
       box.querySelector('[data-l=play]').hidden = state !== 'idle';
       box.querySelector('[data-l=pause]').hidden = state !== 'speaking';
@@ -172,6 +182,20 @@
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-l]'); if (!b) return;
       var a = b.getAttribute('data-l');
+      if (track) {   // recorded narration
+        if (a === 'play') {
+          if (player && player.playing) player.pause();
+          N.cancel(); stopAudio();
+          audioEl = new Audio(track.file); audioEl.playbackRate = N.rate || 1;
+          audioEl.addEventListener('ended', function () { show('idle'); });
+          audioEl.addEventListener('error', function () { show('idle'); st.textContent = 'Audio failed to load.'; });
+          audioEl.play().then(function () { show('speaking'); }, function () { show('idle'); });
+          show('speaking');
+        } else if (a === 'pause' && audioEl) { audioEl.pause(); show('paused'); }
+        else if (a === 'resume' && audioEl) { audioEl.play(); show('speaking'); }
+        else if (a === 'stop') { stopAudio(); show('idle'); }
+        return;
+      }
       if (a === 'play') {
         if (player && player.playing) player.pause();
         show('speaking');
@@ -199,7 +223,7 @@
     $('#v-voice').addEventListener('change', function () { N.setVoice(this.value); });
     $('#v-rate').addEventListener('input', function () { N.setRate(+this.value); $('#v-rate-val').textContent = (+this.value).toFixed(2) + '×'; });
     $('#v-test').addEventListener('click', function () { N.speak('Hello! I will explain each networking concept and read every step of the diagrams for you. You can pause or stop me at any time.'); });
-    $('#v-stop').addEventListener('click', function () { N.cancel(); });
+    $('#v-stop').addEventListener('click', function () { N.cancel(); stopAudio(); });
   }
 
   function renderMap() {
@@ -259,6 +283,7 @@
       '<h2>How each page is built</h2><ul><li><b>Animated diagram</b>: one scenario, broken into steps you can replay.</li><li><b>What it is / How it works</b>: the mental model, in plain language.</li><li><b>Basic example</b>: something you can run on your own laptop today.</li><li><b>Intermediate example</b>: what it looks like on real servers, routers or in the cloud.</li><li><b>Pitfalls and Check yourself</b>: the mistakes people actually make.</li><li><b>Official references</b>: the primary source, not a blog.</li></ul>' +
       '<h2>Who writes the standards?</h2><ul><li><b>IETF RFCs</b>: the internet protocols (IP, TCP, DNS, HTTP, TLS, BGP…). Read them at <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener">rfc-editor.org</a>.</li><li><b>IEEE 802</b>: LAN technologies (Ethernet 802.3, Wi-Fi 802.11, VLANs/bridging 802.1).</li><li><b>ISO / ITU-T</b>: the OSI reference model.</li><li><b>IANA</b>: the registries (port numbers, special address blocks, root zone).</li></ul>' +
       '<h2>Addresses used in examples</h2><p>Examples use the ranges reserved for documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32, ASNs 64496–64511) and private RFC 1918 ranges, so nothing points at a real system.</p>' +
+      (AUDIO ? '<h2>Narration</h2><p>' + esc(AUDIO.credit || 'Narration voice: Amelia by ElevenLabs') + '. Diagram steps use your browser’s built-in voice.</p>' : '') +
       '<h2>Your progress</h2><p>Progress is kept only in this browser. ' + progressBar() + '</p><p><button class="btn" id="reset" type="button">Reset progress</button></p></article>';
     $('#reset').addEventListener('click', function () { done = new Set(); saveDone(); renderSide(); renderAbout(); });
   }
@@ -283,6 +308,7 @@
   function render() {
     if (player) { player.destroy(); player = null; }
     if (N) N.cancel();
+    stopAudio();
     var r = route(), title = 'Networking Concepts';
     if (r.page === 'c' && byId[r.id]) { renderConcept(byId[r.id]); title = byId[r.id].title + ' · ' + title; }
     else if (r.page === 't' && trackById[r.id]) { renderTrack(trackById[r.id]); title = trackById[r.id].title + ' · ' + title; }
@@ -315,7 +341,7 @@
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); $('#q').focus(); return; }
-    if (e.key === 'Escape') { N.cancel(); return; }
+    if (e.key === 'Escape') { N.cancel(); stopAudio(); return; }
     var r = route(); if (r.page !== 'c' || !byId[r.id]) return;
     var i = order.indexOf(byId[r.id]);
     if (e.key === 'ArrowRight' && order[i + 1]) location.hash = '#/c/' + order[i + 1].id;

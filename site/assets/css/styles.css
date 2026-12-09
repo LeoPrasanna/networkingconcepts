@@ -262,3 +262,4 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: upp
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { #side, .top, .viz, .pager { display: none; } .layout { display: block; } }
 .lbtn[hidden], .btn[hidden] { display: none; }
+.lcredit { color: var(--muted); font-size: 12.5px; }

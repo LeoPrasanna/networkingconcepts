@@ -1,0 +1,55 @@
+name: Generate lesson audio (ElevenLabs · Amelia)
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_chars:
+        description: 'Character budget for this run (free plan ≈ 10k credits/month)'
+        default: '9000'
+      model:
+        description: 'eleven_flash_v2_5 (cheaper) or eleven_multilingual_v2 (higher quality)'
+        default: 'eleven_flash_v2_5'
+      only:
+        description: 'Optional: comma-separated concept ids to (re)generate'
+        default: ''
+  schedule:
+    - cron: '17 3 2 * *'   # 2nd of every month: keep voicing new/changed lessons with fresh free credits
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: tts
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate MP3s for new or changed lessons
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          MAX_CHARS: ${{ github.event.inputs.max_chars || '9000' }}
+          ELEVENLABS_MODEL: ${{ github.event.inputs.model || 'eleven_flash_v2_5' }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: node scripts/tts-elevenlabs.mjs
+      - name: Commit audio
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add site/audio
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "Lesson audio: update ElevenLabs narration"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Redeploy the site
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"
