@@ -302,3 +302,4 @@ body.wide #main { max-width: none; }
 .lcredit { color: var(--muted); font-size: 12.5px; }
 .m-hint { display: none; margin: 0 0 8px; }
 @media (max-width: 860px) { .m-hint { display: block; } }
+.m-node text { font-size: 12px; }

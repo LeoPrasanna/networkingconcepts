@@ -236,7 +236,7 @@
     return out;
   }
   function renderMap(selId) {
-    var colW = 172, nodeW = 146, nodeH = 36, rowH = 56, top = 70, left = 28, gapY = rowH - nodeH;
+    var colW = 186, nodeW = 144, nodeH = 36, rowH = 58, top = 70, left = 24, gapY = rowH - nodeH;
     var cols = NC.tracks.map(function (t) { return order.filter(function (c) { return c.track === t.id; }); });
     var maxRows = Math.max.apply(null, cols.map(function (c) { return c.length; }));
     var W = left + (NC.tracks.length - 1) * colW + nodeW + 24, H = top + maxRows * rowH + 6;
@@ -255,34 +255,53 @@
       '<div class="m-tools"><label class="vrow"><input type="checkbox" id="m-all"' + (mapState.all ? ' checked' : '') + '> Show all links (faint)</label>' +
       '<span class="m-legend"><i class="lg sel"></i>Selected <i class="lg in"></i>Learn first <i class="lg out"></i>Unlocks <i class="lg anc"></i>Earlier steps on the path</span></div>' +
       '<p class="m-hint muted">Swipe sideways to see all 8 tracks. The details appear below the map.</p><div class="m-layout"><div class="map-wrap"><svg id="map" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="group" aria-label="Concept map">' +
-      '<defs><marker id="arr-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-in"/></marker>' +
-      '<marker id="arr-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-out"/></marker>' +
+      '<defs><marker id="arr-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-in"/></marker>' +
+      '<marker id="arr-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-out"/></marker>' +
       '<marker id="arr-faint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma-faint"/></marker></defs>' +
       heads + '<g id="m-edges"></g><g>' + nodes + '</g></svg></div><aside class="m-panel card" id="m-panel" aria-live="polite"></aside></div>' + progressBar() + '</article>';
 
     var svg = $('#map'), gEdges = $('#m-edges');
-    // Orthogonal route from prerequisite a to concept b, through column gutters and row gaps.
-    function route(aId, bId, lane) {
-      var a = pos[aId], b = pos[bId], y1 = a.y + nodeH / 2, y2 = b.y + nodeH / 2, off = (lane % 4) * 4;
-      if (a.col === b.col) {   // same track: loop out through the left gutter
-        var gx = a.x - 10 - off;
-        return 'M' + a.x + ',' + y1 + ' H' + gx + ' V' + y2 + ' H' + (b.x - 1);
-      }
-      var x1 = a.x + nodeW, x2 = b.x - 1, g1 = x1 + 12 + off, g2 = x2 - 12 - off;
-      if (b.col === a.col + 1) { var gm = (x1 + x2) / 2 + off - 6; return 'M' + x1 + ',' + y1 + ' H' + gm + ' V' + y2 + ' H' + x2; }
-      var laneY = b.y - gapY / 2 + (off - 6) / 2;   // run along the empty gap just above the target row
-      return 'M' + x1 + ',' + y1 + ' H' + g1 + ' V' + laneY + ' H' + g2 + ' V' + y2 + ' H' + x2;
+    // Orthogonal routing. Every edge gets its own vertical lane in a gutter, and edges that share a box are
+    // spread vertically, so lines and arrowheads never sit on top of each other.
+    //  - next/later track: leave the source's right edge, run in the gutter LEFT of the target column, enter from the left
+    //    (skipped columns are crossed in the empty row gap just above the target row)
+    //  - same track: leave the right edge, run down the gutter RIGHT of the column, re-enter the target from the right
+    function layoutEdges(list) {
+      var outN = {}, inN = {}, outI = {}, inI = {}, lanes = {};
+      list.forEach(function (e) { outN[e.a] = (outN[e.a] || 0) + 1; inN[e.b] = (inN[e.b] || 0) + 1; });
+      function spread(i, n) { return n > 1 ? (i - (n - 1) / 2) * Math.min(7, 26 / (n - 1)) : 0; }
+      function lane(key) { lanes[key] = (lanes[key] || 0) + 1; return lanes[key] - 1; }
+      return list.map(function (e) {
+        var A = pos[e.a], B = pos[e.b];
+        var oi = outI[e.a] = (outI[e.a] || 0) + 1, ii = inI[e.b] = (inI[e.b] || 0) + 1;
+        var y1 = A.y + nodeH / 2 + spread(oi - 1, outN[e.a]), y2 = B.y + nodeH / 2 + spread(ii - 1, inN[e.b]);
+        var xr = A.x + nodeW, d;
+        if (A.col === B.col) {
+          var xs = xr + 7 + (lane('R' + A.col) % 4) * 5;
+          d = 'M' + xr + ',' + y1 + ' H' + xs + ' V' + y2 + ' H' + (xr + 2);
+        } else {
+          var xv = B.x - 7 - (lane('L' + B.col) % 4) * 5;
+          if (B.col === A.col + 1) d = 'M' + xr + ',' + y1 + ' H' + xv + ' V' + y2 + ' H' + (B.x - 2);
+          else {
+            var xo = xr + 7 + (lane('R' + A.col) % 4) * 5, ly = B.y - gapY / 2 + ((lane('Y' + B.row + ':' + B.col) % 3) - 1) * 5;
+            d = 'M' + xr + ',' + y1 + ' H' + xo + ' V' + ly + ' H' + xv + ' V' + y2 + ' H' + (B.x - 2);
+          }
+        }
+        return '<path class="m-edge ' + e.cls + '" d="' + d + '"' + (e.cls === 'anc' ? '' : ' marker-end="url(#arr-' + e.cls + ')"') + '/>';
+      }).join('');
     }
     function draw(id) {
-      var html = '', lane = 0;
-      if (mapState.all) order.forEach(function (c) { (c.prereqs || []).forEach(function (p) { html += '<path class="m-edge faint" d="' + route(p, c.id, lane++) + '" marker-end="url(#arr-faint)"/>'; }); });
+      var list = [];
+      if (mapState.all) order.forEach(function (c) { (c.prereqs || []).forEach(function (p) { list.push({ a: p, b: c.id, cls: 'faint' }); }); });
       var anc = id ? ancestors(id) : new Set();
       if (id) {
-        anc.forEach(function (aId) { (byId[aId].prereqs || []).forEach(function (p) { html += '<path class="m-edge anc" d="' + route(p, aId, lane++) + '"/>'; }); });
-        (byId[id].prereqs || []).forEach(function (p, i) { html += '<path class="m-edge in" d="' + route(p, id, i) + '" marker-end="url(#arr-in)"/>'; });
-        byId[id].unlocks.forEach(function (u, i) { html += '<path class="m-edge out" d="' + route(id, u, i) + '" marker-end="url(#arr-out)"/>'; });
+        anc.forEach(function (aId) { (byId[aId].prereqs || []).forEach(function (p) { list.push({ a: p, b: aId, cls: 'anc' }); }); });
+        (byId[id].prereqs || []).forEach(function (p) { list.push({ a: p, b: id, cls: 'in' }); });
+        byId[id].unlocks.forEach(function (u) { list.push({ a: id, b: u, cls: 'out' }); });
       }
-      gEdges.innerHTML = html;
+      // faint/ancestor lines first so the selected concept's links render on top
+      gEdges.innerHTML = layoutEdges(list.filter(function (e) { return e.cls === 'faint' || e.cls === 'anc'; })) +
+        layoutEdges(list.filter(function (e) { return e.cls === 'in' || e.cls === 'out'; }));
       svg.classList.toggle('focus', !!id);
       svg.querySelectorAll('.m-node').forEach(function (n) {
         var nid = n.getAttribute('data-id');
