@@ -92,7 +92,7 @@ async function synth(text) {
     const res = AZ ? await synthAzure(text) : await synthEleven(text);
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     const body = await res.text();
-    if (res.status === 429 && attempt < 3) { const s = Number(res.headers.get('retry-after')) || 15 * (attempt + 1); console.log(`  rate limited, retrying in ${s}s`); await sleep(s * 1000); continue; }
+    if ((res.status === 429 || res.status >= 500) && attempt < 3) { const s = Number(res.headers.get('retry-after')) || 15 * (attempt + 1); console.log(`  rate limited, retrying in ${s}s`); await sleep(s * 1000); continue; }
     const fatal = res.status === 401 || res.status === 402 || res.status === 403 || /quota/i.test(body);
     throw Object.assign(new Error(`${PROVIDER} ${res.status}: ${body.slice(0, 300)}`), { fatal });
   }
@@ -107,6 +107,16 @@ manifest.credit = AZ ? `Narration voice: ${VOICE_LABEL} (Microsoft Azure AI Spee
 const save = () => { mkdirSync(path.dirname(manPath), { recursive: true }); writeFileSync(manPath, JSON.stringify(manifest, null, 1) + '\n'); };
 const hashOf = text => createHash('sha256').update(PROVIDER + VOICE + (AZ ? AZ_RATE : MODEL) + text).digest('hex').slice(0, 16);
 
+// Preflight (Azure): confirm the voice exists in this region before spending ~15 minutes on requests.
+if (AZ && !DRY) {
+  const r = await fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/voices/list`, { headers: { 'Ocp-Apim-Subscription-Key': env.AZURE_SPEECH_KEY } });
+  if (!r.ok) { console.error(`Preflight failed: voices/list returned ${r.status} ${(await r.text()).slice(0, 200)}. Check AZURE_SPEECH_KEY and that AZURE_SPEECH_REGION matches the resource (e.g. southindia).`); process.exit(1); }
+  const voices = await r.json();
+  const inVoices = voices.filter(v => v.Locale === 'en-IN').map(v => `${v.ShortName} (${v.Gender})`);
+  console.log(`Region ${env.AZURE_SPEECH_REGION} offers ${voices.length} voices. en-IN: ${inVoices.join(', ') || 'none'}`);
+  if (!voices.some(v => v.ShortName === VOICE)) { console.error(`Voice ${VOICE} is not available in ${env.AZURE_SPEECH_REGION}. Pick one of the en-IN voices above, or create the Speech resource in another region.`); process.exit(1); }
+}
+
 // Jobs in learning order: each lesson, then its diagram steps.
 const jobs = [];
 for (const c of order.filter(c => !ONLY.length || ONLY.includes(c.id))) {
@@ -114,7 +124,7 @@ for (const c of order.filter(c => !ONLY.length || ONLY.includes(c.id))) {
   if (STEPS) c.scene.steps.forEach((st, k) => jobs.push({ id: c.id, kind: 'step', k, text: tidy(st.caption), file: `audio/steps/${c.id}-${k + 1}.mp3` }));
 }
 const current = j => j.kind === 'lesson' ? manifest.lessons[j.id] : (manifest.steps[j.id] || [])[j.k];
-let used = 0, made = 0, fresh = 0, stop = false;
+let used = 0, made = 0, fresh = 0, stop = false, fails = 0;
 for (const j of jobs) {
   if (stop) break;
   const hash = hashOf(j.text), cur = current(j);
@@ -129,11 +139,12 @@ for (const j of jobs) {
     if (j.kind === 'lesson') manifest.lessons[j.id] = rec;
     else { manifest.steps[j.id] ||= []; manifest.steps[j.id][j.k] = rec; }
     save();
-    used += j.text.length; made++;
+    used += j.text.length; made++; fails = 0;
     console.log(`✓ ${j.file} (${j.text.length} chars, ${Math.round(buf.length / 1024)} KB)`);
   } catch (e) {
     console.error(`✗ ${j.file}: ${e.message}`);
     if (e.fatal) { console.log('Stopping (auth/quota). Everything generated so far is saved.'); stop = true; }
+    else if (++fails >= 5) { console.log('Stopping after 5 failures in a row. Everything generated so far is saved.'); stop = true; process.exitCode = 1; }
   }
 }
 const lessons = order.filter(c => manifest.lessons[c.id]).length;
@@ -141,4 +152,4 @@ const steps = order.reduce((n, c) => n + (manifest.steps[c.id] || []).filter(Boo
 const totalSteps = order.reduce((n, c) => n + c.scene.steps.length, 0);
 console.log(`${DRY ? '[dry run] would generate' : 'Generated'} ${made} file(s), ${used} chars (${PROVIDER}, ${VOICE}). Up to date: ${fresh}.`);
 console.log(`Coverage: lessons ${lessons}/${order.length}, diagram steps ${steps}/${totalSteps}.`);
-if (!DRY) save();
+if (!DRY && made) save();
