@@ -72,14 +72,14 @@ Inside template literals, escape backslashes as `\\` and write `<` as `&lt;` in 
 - Learner progress and the theme choice are stored in `localStorage`. Nothing is sent anywhere.
 - The site respects `prefers-reduced-motion`.
 
-## Lesson audio with ElevenLabs (voice: Amelia)
+## Narration audio (Azure AI Speech or ElevenLabs)
 
-"Listen to this lesson" plays a pre-generated MP3 when one exists in `site/audio/`, and otherwise falls back to the browser's built-in voice. Diagram steps always use the browser voice.
+"Listen to this lesson" and the spoken diagram steps play pre-generated MP3s from `site/audio/` whenever they exist, and otherwise fall back to the browser's built-in voice. API keys stay in GitHub secrets and never reach the site.
 
-1. Add your key as a repository secret: **Settings → Secrets and variables → Actions → New repository secret**, named `ELEVENLABS_API_KEY`. Never put the key in site code.
-2. Go to **Actions → "Generate lesson audio" → Run workflow**. The default budget is 9,000 characters, which fits the free plan's 10k credits per month.
-3. The workflow commits the MP3s and `site/audio/manifest.json`, then redeploys the site. It also runs on the 2nd of every month and continues where it stopped.
+| Provider | Secrets | Default voice | Free amount |
+|---|---|---|---|
+| `azure` (recommended) | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` (e.g. `southindia`) | `en-IN-NeerjaNeural` (others: `en-IN-AnanyaNeural`, `en-IN-KavyaNeural`, `en-IN-AashiNeural`) | 0.5M chars/month on F0. The whole site is ~66k chars, so it fits in one run. |
+| `elevenlabs` | `ELEVENLABS_API_KEY` | Amelia | 10k credits/month, non-commercial, attribution required |
 
-Only lessons whose text changed are regenerated. All 33 lessons together are about 47k characters.
-Free-plan audio is for non-commercial use only and must credit ElevenLabs. The site shows "Voice: Amelia · ElevenLabs" next to the player and on the About page.
-To preview what would be generated without using credits: `node scripts/tts-elevenlabs.mjs --dry-run`.
+To generate: **Actions → "Generate narration audio" → Run workflow**, then pick the provider and voice. The workflow commits the MP3s and redeploys the site. Only text that changed, or a new voice, is regenerated.
+To preview without using any quota: `PROVIDER=azure node scripts/tts.mjs --dry-run`.

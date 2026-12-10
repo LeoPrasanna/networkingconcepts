@@ -45,7 +45,8 @@
   if (supported && 'onvoiceschanged' in synth) synth.onvoiceschanged = function () { listeners.forEach(function (f) { f(); }); };
 
   var N = {
-    supported: supported,
+    supported: supported || typeof Audio !== 'undefined',
+    speechSupported: supported,
     enabled: store.get('nc.voice.on', false),
     rate: store.get('nc.voice.rate', 0.95),
     voiceName: store.get('nc.voice.name', ''),
@@ -90,10 +91,30 @@
         setTimeout(next, 60);
       });
     },
+    // Play a pre-recorded narration file; resolves when it ends, fails or is cancelled.
+    playFile: function (url) {
+      var self = this;
+      this.cancel();
+      var tok = this._tok, a = new Audio(url);
+      a.playbackRate = this.rate || 1;
+      this._audio = a;
+      return new Promise(function (resolve) {
+        var done = false;
+        function fin() { if (done) return; done = true; if (self._audio === a) self._audio = null; resolve(); }
+        a.addEventListener('ended', fin); a.addEventListener('error', fin); a.addEventListener('abort', fin);
+        self._fin = fin;
+        a.play().catch(fin);
+        if (tok !== self._tok) fin();
+      });
+    },
     paused: false,
-    pause: function () { if (supported) { synth.pause(); this.paused = true; } },
-    resume: function () { if (supported) { synth.resume(); this.paused = false; } },
-    cancel: function () { this._tok++; this.paused = false; if (supported) { synth.cancel(); synth.resume(); } }
+    pause: function () { if (this._audio) this._audio.pause(); else if (supported) synth.pause(); this.paused = true; },
+    resume: function () { if (this._audio) this._audio.play().catch(function () {}); else if (supported) synth.resume(); this.paused = false; },
+    cancel: function () {
+      this._tok++; this.paused = false;
+      if (this._audio) { var a = this._audio; this._audio = null; a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) { /* ignore */ } if (this._fin) this._fin(); }
+      if (supported) { synth.cancel(); synth.resume(); }
+    }
   };
   window.Narrator = N;
 })();

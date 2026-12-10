@@ -137,7 +137,7 @@
       '</aside></div>' +
       '<nav class="pager">' + (prev ? '<a href="#/c/' + prev.id + '"><small>← Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="r" href="#/c/' + next.id + '"><small>Next →</small>' + esc(next.title) + '</a>' : '') + '</nav>' +
       '</article>';
-    player = new window.ScenePlayer($('#player'), c.scene, { autoplay: true, narrator: N });
+    player = new window.ScenePlayer($('#player'), c.scene, { autoplay: true, narrator: stepNarrator(c) });
     if (N.supported) wireListen(c);
     $('#mark').addEventListener('click', function () {
       if (done.has(c.id)) done.delete(c.id); else done.add(c.id);
@@ -151,6 +151,20 @@
     });
   }
 
+  // Diagram narration for one concept: plays the recorded step MP3 when the manifest has one for this
+  // exact step, otherwise falls back to the browser voice.
+  function stepNarrator(c) {
+    return {
+      get enabled() { return N.enabled; },
+      get supported() { return N.supported; },
+      speak: function (caption) {
+        var k = c.scene.steps.findIndex(function (st) { return st.caption === caption; });
+        var rec = AUDIO && AUDIO.steps && AUDIO.steps[c.id] && AUDIO.steps[c.id][k];
+        return rec ? N.playFile(rec.file) : N.speak(caption);
+      },
+      cancel: function () { N.cancel(); }
+    };
+  }
   // ---------- voice: read the lesson aloud ----------
   function lessonText(c) {
     var parts = [c.title + '.', plain(c.summary)];
@@ -170,7 +184,7 @@
     var st = box.querySelector('.lstate');
     var track = AUDIO && AUDIO.lessons && AUDIO.lessons[c.id];
     var credit = box.querySelector('.lcredit');
-    if (track && !credit) { credit = document.createElement('span'); credit.className = 'lcredit'; credit.textContent = 'Voice: ' + (AUDIO.voice || 'Amelia') + ' · ElevenLabs'; box.appendChild(credit); }
+    if (track && !credit) { credit = document.createElement('span'); credit.className = 'lcredit'; credit.textContent = 'Voice: ' + (AUDIO.voice || 'Neerja') + (AUDIO.provider === 'azure' ? ' · Azure AI Speech' : ' · ElevenLabs'); box.appendChild(credit); }
     function show(state) {
       box.querySelector('[data-l=play]').hidden = state !== 'idle';
       box.querySelector('[data-l=pause]').hidden = state !== 'speaking';
@@ -185,15 +199,11 @@
       if (track) {   // recorded narration
         if (a === 'play') {
           if (player && player.playing) player.pause();
-          N.cancel(); stopAudio();
-          audioEl = new Audio(track.file); audioEl.playbackRate = N.rate || 1;
-          audioEl.addEventListener('ended', function () { show('idle'); });
-          audioEl.addEventListener('error', function () { show('idle'); st.textContent = 'Audio failed to load.'; });
-          audioEl.play().then(function () { show('speaking'); }, function () { show('idle'); });
           show('speaking');
-        } else if (a === 'pause' && audioEl) { audioEl.pause(); show('paused'); }
-        else if (a === 'resume' && audioEl) { audioEl.play(); show('speaking'); }
-        else if (a === 'stop') { stopAudio(); show('idle'); }
+          N.playFile(track.file).then(function () { if (box.isConnected && !N.paused) show('idle'); });
+        } else if (a === 'pause') { N.pause(); show('paused'); }
+        else if (a === 'resume') { N.resume(); show('speaking'); }
+        else if (a === 'stop') { N.cancel(); show('idle'); }
         return;
       }
       if (a === 'play') {
@@ -391,7 +401,7 @@
       '<h2>How each page is built</h2><ul><li><b>Animated diagram</b>: one scenario, broken into steps you can replay.</li><li><b>What it is / How it works</b>: the mental model, in plain language.</li><li><b>Basic example</b>: something you can run on your own laptop today.</li><li><b>Intermediate example</b>: what it looks like on real servers, routers or in the cloud.</li><li><b>Pitfalls and Check yourself</b>: the mistakes people actually make.</li><li><b>Official references</b>: the primary source, not a blog.</li></ul>' +
       '<h2>Who writes the standards?</h2><ul><li><b>IETF RFCs</b>: the internet protocols (IP, TCP, DNS, HTTP, TLS, BGP…). Read them at <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener">rfc-editor.org</a>.</li><li><b>IEEE 802</b>: LAN technologies (Ethernet 802.3, Wi-Fi 802.11, VLANs/bridging 802.1).</li><li><b>ISO / ITU-T</b>: the OSI reference model.</li><li><b>IANA</b>: the registries (port numbers, special address blocks, root zone).</li></ul>' +
       '<h2>Addresses used in examples</h2><p>Examples use the ranges reserved for documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32, ASNs 64496–64511) and private RFC 1918 ranges, so nothing points at a real system.</p>' +
-      (AUDIO && Object.keys(AUDIO.lessons || {}).length ? '<h2>Narration</h2><p>' + esc(AUDIO.credit || 'Narration voice: Amelia by ElevenLabs') + '. Diagram steps use your browser’s built-in voice.</p>' : '') +
+      (AUDIO && Object.keys(AUDIO.lessons || {}).length ? '<h2>Narration</h2><p>' + esc(AUDIO.credit || 'Narration voice: Amelia by ElevenLabs') + '.' + (AUDIO.steps && Object.keys(AUDIO.steps).length ? ' Diagram steps are narrated in the same voice.' : ' Diagram steps use your browser’s built-in voice.') + '</p>' : '') +
       '<h2>Your progress</h2><p>Progress is kept only in this browser. ' + progressBar() + '</p><p><button class="btn" id="reset" type="button">Reset progress</button></p></article>';
     $('#reset').addEventListener('click', function () { done = new Set(); saveDone(); renderSide(); renderAbout(); });
   }
