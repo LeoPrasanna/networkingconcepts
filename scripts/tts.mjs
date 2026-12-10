@@ -110,7 +110,15 @@ const hashOf = text => createHash('sha256').update(PROVIDER + VOICE + (AZ ? AZ_R
 // Preflight (Azure): confirm the voice exists in this region before spending ~15 minutes on requests.
 if (AZ && !DRY) {
   const r = await fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/voices/list`, { headers: { 'Ocp-Apim-Subscription-Key': env.AZURE_SPEECH_KEY } });
-  if (!r.ok) { console.error(`Preflight failed: voices/list returned ${r.status} ${(await r.text()).slice(0, 200)}. Check AZURE_SPEECH_KEY and that AZURE_SPEECH_REGION matches the resource (e.g. southindia).`); process.exit(1); }
+  if (!r.ok) {
+    // Diagnose: is the key valid for this region (token endpoint), and does the TTS host answer at all?
+    const R = env.AZURE_SPEECH_REGION.trim();
+    const tok = await fetch(`https://${R}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, { method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': env.AZURE_SPEECH_KEY.trim(), 'Content-Length': '0' } }).then(x => x.status).catch(e => 'ERR ' + e.message);
+    const anon = await fetch(`https://${R}.tts.speech.microsoft.com/cognitiveservices/voices/list`).then(x => x.status).catch(e => 'ERR ' + e.message);
+    const ci = await fetch(`https://centralindia.tts.speech.microsoft.com/cognitiveservices/voices/list`).then(x => x.status).catch(e => 'ERR ' + e.message);
+    console.error(`Diagnostics: region length=${env.AZURE_SPEECH_REGION.length} (trimmed ${R.length}), key length=${env.AZURE_SPEECH_KEY.length}; token endpoint=${tok}; TTS host without key=${anon}; centralindia TTS host without key=${ci}`);
+    console.error(`Preflight failed: voices/list returned ${r.status} ${(await r.text()).slice(0, 200)}. Check AZURE_SPEECH_KEY and that AZURE_SPEECH_REGION matches the resource.`); process.exit(1);
+  }
   const voices = await r.json();
   const inVoices = voices.filter(v => v.Locale === 'en-IN').map(v => `${v.ShortName} (${v.Gender})`);
   console.log(`Region ${env.AZURE_SPEECH_REGION} offers ${voices.length} voices. en-IN: ${inVoices.join(', ') || 'none'}`);
