@@ -1,4 +1,8 @@
 {
  "lessons": {},
- "steps": {}
+ "steps": {},
+ "provider": "azure",
+ "voice": "Ananya",
+ "voiceId": "en-IN-AnanyaNeural",
+ "credit": "Narration voice: Ananya (Microsoft Azure AI Speech)"
 }
