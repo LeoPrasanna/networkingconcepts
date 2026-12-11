@@ -2,168 +2,168 @@
  "lessons": {
   "osi-model": {
    "file": "audio/osi-model.mp3",
-   "hash": "d85b05f9666b787c",
-   "chars": 2055
+   "hash": "446e945d40f156e8",
+   "chars": 4711
   },
   "tcp-ip-model": {
    "file": "audio/tcp-ip-model.mp3",
-   "hash": "179138f458fdeca2",
-   "chars": 1295
+   "hash": "285dd34fa4b7d797",
+   "chars": 3385
   },
   "encapsulation": {
    "file": "audio/encapsulation.mp3",
-   "hash": "c2fc60317a575c7b",
-   "chars": 1484
+   "hash": "1ebb1a2aa6f03030",
+   "chars": 3440
   },
   "ethernet": {
    "file": "audio/ethernet.mp3",
-   "hash": "159943e3c022ac21",
-   "chars": 1212
+   "hash": "6eb2c5c2cd8d8ac8",
+   "chars": 3578
   },
   "wifi": {
    "file": "audio/wifi.mp3",
-   "hash": "99b670968d351a5b",
-   "chars": 1587
+   "hash": "3c0b50588adb17f1",
+   "chars": 3632
   },
   "mac-address": {
    "file": "audio/mac-address.mp3",
-   "hash": "85b82d3d0ca2a287",
-   "chars": 1668
+   "hash": "aeb743eb550aac6a",
+   "chars": 3327
   },
   "switch": {
    "file": "audio/switch.mp3",
-   "hash": "6c076ea46d63727b",
-   "chars": 1591
+   "hash": "67618d82cc6c0083",
+   "chars": 3185
   },
   "arp": {
    "file": "audio/arp.mp3",
-   "hash": "07392d2c69540d00",
-   "chars": 1361
+   "hash": "f9740da3642e803e",
+   "chars": 2773
   },
   "vlan": {
    "file": "audio/vlan.mp3",
-   "hash": "ad31e4787a712a22",
-   "chars": 1495
+   "hash": "afaa600768b500d0",
+   "chars": 2869
   },
   "ip-address": {
    "file": "audio/ip-address.mp3",
-   "hash": "8bf35c4e3fec59af",
-   "chars": 1376
+   "hash": "15e8a297e9263f69",
+   "chars": 3689
   },
   "ipv6": {
    "file": "audio/ipv6.mp3",
-   "hash": "7c03602f98d86c8b",
-   "chars": 1537
+   "hash": "08a683f0ac5cd71e",
+   "chars": 3224
   },
   "subnet": {
    "file": "audio/subnet.mp3",
-   "hash": "c58f2aae2161441e",
-   "chars": 1429
+   "hash": "5ef20b45d9b29e41",
+   "chars": 3307
   },
   "static-ip": {
    "file": "audio/static-ip.mp3",
-   "hash": "7b79d4a5a85b68da",
-   "chars": 1324
+   "hash": "412ce0ca16f1d0e3",
+   "chars": 3065
   },
   "dhcp": {
    "file": "audio/dhcp.mp3",
-   "hash": "5b9179f7ae8ccbae",
-   "chars": 1498
+   "hash": "c9cefb1fff965d46",
+   "chars": 3329
   },
   "nat": {
    "file": "audio/nat.mp3",
-   "hash": "d4c73da2c7e6f557",
-   "chars": 1741
+   "hash": "f9041339e096b739",
+   "chars": 3100
   },
   "router": {
    "file": "audio/router.mp3",
-   "hash": "afe70fbd5dedb7f9",
-   "chars": 1452
+   "hash": "c1a26e2d03c8d8b9",
+   "chars": 2872
   },
   "default-gateway": {
    "file": "audio/default-gateway.mp3",
-   "hash": "9053f7a911ce9d6c",
-   "chars": 1314
+   "hash": "9569dd243ecd307c",
+   "chars": 3089
   },
   "routing-table": {
    "file": "audio/routing-table.mp3",
-   "hash": "6e7c4bea4864e7d7",
-   "chars": 1258
+   "hash": "5fd4e3aa2caf1802",
+   "chars": 2666
   },
   "static-routing": {
    "file": "audio/static-routing.mp3",
-   "hash": "d848479a0b4b753d",
-   "chars": 1239
+   "hash": "c6b055e4e645a62a",
+   "chars": 3058
   },
   "ospf": {
    "file": "audio/ospf.mp3",
-   "hash": "d04ad58774c611a6",
-   "chars": 1677
+   "hash": "22a863d7e9cac921",
+   "chars": 3138
   },
   "bgp": {
    "file": "audio/bgp.mp3",
-   "hash": "2be58127dc4a9ffa",
-   "chars": 1805
+   "hash": "a343c71895f91521",
+   "chars": 3297
   },
   "icmp": {
    "file": "audio/icmp.mp3",
-   "hash": "694ed7f7d705c867",
-   "chars": 1211
+   "hash": "463339106a78ab3a",
+   "chars": 3256
   },
   "ports": {
    "file": "audio/ports.mp3",
-   "hash": "6725d6f68861823d",
-   "chars": 1149
+   "hash": "7cdf9474a746f745",
+   "chars": 2928
   },
   "tcp": {
    "file": "audio/tcp.mp3",
-   "hash": "d142c83702bb82ef",
-   "chars": 1643
+   "hash": "f1b2dd5001fa9d72",
+   "chars": 3382
   },
   "udp": {
    "file": "audio/udp.mp3",
-   "hash": "858be12362ab9121",
-   "chars": 1322
+   "hash": "5be332c3eb0402d1",
+   "chars": 2486
   },
   "dns": {
    "file": "audio/dns.mp3",
-   "hash": "0403b4e85788ad3f",
-   "chars": 1416
+   "hash": "7dc61bb53f140575",
+   "chars": 3556
   },
   "http": {
    "file": "audio/http.mp3",
-   "hash": "189931766996d452",
-   "chars": 1428
+   "hash": "7c788940b9706a84",
+   "chars": 2902
   },
   "tls": {
    "file": "audio/tls.mp3",
-   "hash": "1c1df76ab01ec3e2",
-   "chars": 1782
+   "hash": "2298ef8aff0c8fd3",
+   "chars": 3389
   },
   "firewall": {
    "file": "audio/firewall.mp3",
-   "hash": "bbc4c0291d9e49c6",
-   "chars": 1642
+   "hash": "47e1d65ed4b8aec6",
+   "chars": 2990
   },
   "vpn": {
    "file": "audio/vpn.mp3",
-   "hash": "e7272487a950aeda",
-   "chars": 1599
+   "hash": "51947e7543f9e0d0",
+   "chars": 2998
   },
   "proxy": {
    "file": "audio/proxy.mp3",
-   "hash": "8e5cb9134faeead7",
-   "chars": 1658
+   "hash": "e4c04e6478bb8deb",
+   "chars": 3015
   },
   "load-balancer": {
    "file": "audio/load-balancer.mp3",
-   "hash": "3ed1f201a51b4ec1",
-   "chars": 1618
+   "hash": "12249017ffaf70e8",
+   "chars": 3108
   },
   "packet-journey": {
    "file": "audio/packet-journey.mp3",
-   "hash": "5ff8e055e9752467",
-   "chars": 2097
+   "hash": "ea7828aabdd4a643",
+   "chars": 3798
   }
  },
  "steps": {
