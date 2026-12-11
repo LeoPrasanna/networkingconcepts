@@ -319,3 +319,16 @@ body.wide #main { max-width: none; }
 .m-hint { display: none; margin: 0 0 8px; }
 @media (max-width: 860px) { .m-hint { display: block; } }
 .m-node text { font-size: 12px; }
+
+/* ---------- long-form explanation ---------- */
+.explain { counter-reset: none; }
+.ex-sec { margin-bottom: 26px; }
+.ex-sec h2 { font-size: 21px; }
+.ex-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; font-size: 14px; font-weight: 800; background: color-mix(in srgb, var(--tc) 22%, transparent); color: var(--text); flex: none; }
+.ex-sec p, .ex-sec li { font-size: 16.5px; line-height: 1.75; }
+.ex-sec ul, .ex-sec ol { padding-left: 22px; }
+.ex-sec li { margin-bottom: 8px; }
+.quickref { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 18px; margin: 0 0 30px; }
+.quickref > summary { cursor: pointer; font-weight: 700; }
+.quickref[open] > summary { margin-bottom: 10px; }
+.toc a { line-height: 1.35; padding: 4px 0; }

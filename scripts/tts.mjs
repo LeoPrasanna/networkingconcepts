@@ -58,8 +58,10 @@ const tidy = t => t.replace(/→/g, ' to ').replace(/←/g, ' from ').replace(/�
   .replace(/≈/g, ' about ').replace(/\be\.g\./gi, 'for example').replace(/\bi\.e\./gi, 'that is')
   .replace(/[✓✗✕★•]|\u{1F512}/gu, ' ').replace(/\.\s*\./g, '.').replace(/\s+/g, ' ').trim();
 function lessonText(c) {
-  const parts = [c.title + '.', strip(c.summary), 'What it is. ' + strip(c.what), 'How it works. ' + strip(c.how)];
-  if (c.analogy) parts.push('Here is an analogy. ' + strip(c.analogy));
+  const ex = (NC._explain || {})[c.id] || [];
+  const parts = [c.title + '.', strip(c.summary)];
+  if (ex.length) ex.forEach(([h, body]) => parts.push(h + '. ' + strip(body)));
+  else { parts.push('What it is. ' + strip(c.what), 'How it works. ' + strip(c.how)); if (c.analogy) parts.push('Here is an analogy. ' + strip(c.analogy)); }
   if (c.pitfalls?.length) parts.push('Common pitfalls. ' + c.pitfalls.map(strip).join(' '));
   return tidy(parts.join(' '));
 }

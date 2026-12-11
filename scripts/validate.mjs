@@ -15,6 +15,7 @@ for (const s of scripts) vm.runInContext(readFileSync(path.join(root, s), 'utf8'
 const NC = ctx.NC;
 
 const errors = [];
+for (const id of Object.keys(NC._explain || {})) if (!NC.concepts.some(c => c.id === id)) errors.push(`[${id}] explanation for unknown concept`);
 const err = (id, msg) => errors.push(`[${id}] ${msg}`);
 const trackIdx = Object.fromEntries(NC.tracks.map((t, i) => [t.id, i]));
 const ids = new Set();
@@ -37,8 +38,11 @@ for (const c of NC.concepts) {
     }
   }
   for (const r of c.related || []) if (!ids.has(r)) err(c.id, `unknown related "${r}"`);
+  const ex = (NC._explain || {})[c.id];
+  if (!ex || ex.length < 3) err(c.id, 'missing beginner explanation (NC.explain) with at least 3 sections');
+  (ex || []).forEach((sct, i) => { if (!Array.isArray(sct) || !sct[0] || !sct[1]) err(c.id, `explanation section ${i + 1} malformed`); });
   // cross-links in every string field
-  const blob = JSON.stringify(c);
+  const blob = JSON.stringify(c) + JSON.stringify(ex || []);
   for (const m of blob.matchAll(linkRe)) if (!ids.has(m[1])) err(c.id, `broken [[${m[1]}]] link`);
   // references
   if (!c.refs || !c.refs.length) err(c.id, 'no official references');

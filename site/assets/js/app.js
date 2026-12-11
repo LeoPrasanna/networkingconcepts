@@ -105,6 +105,15 @@
       '<nav class="pager">' + (prevT ? '<a href="#/t/' + prevT.id + '">← ' + esc(prevT.title) + '</a>' : '<span></span>') + (nextT ? '<a class="r" href="#/t/' + nextT.id + '">' + esc(nextT.title) + ' →</a>' : '') + '</nav></article>';
   }
 
+  function explainOf(c) { return (NC._explain && NC._explain[c.id]) || []; }
+  function slug(t) { return 'x-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40); }
+  function explainHtml(c) {
+    var ex = explainOf(c);
+    if (!ex.length) return '<section id="what"><h2>What it is</h2>' + link(c.what) + '</section><section id="how"><h2>How it works</h2>' + link(c.how) + '</section>';
+    return '<div class="explain">' + ex.map(function (sct, i) {
+      return '<section class="ex-sec" id="' + slug(sct[0]) + '"><h2><span class="ex-n">' + (i + 1) + '</span>' + esc(sct[0]) + '</h2>' + link(sct[1]) + '</section>';
+    }).join('') + '</div>';
+  }
   function renderConcept(c) {
     var t = trackById[c.track], idx = order.indexOf(c), prev = order[idx - 1], next = order[idx + 1];
     function sec(id, h, body) { return body ? '<section id="' + id + '"><h2>' + h + '</h2>' + link(body) + '</section>' : ''; }
@@ -121,9 +130,9 @@
       '</header>' +
       '<section class="viz" aria-label="Animated diagram"><div id="player"></div></section>' +
       '<div class="c-grid"><div class="c-main">' +
-      sec('what', 'What it is', c.what) +
-      sec('how', 'How it works', c.how) +
-      (c.analogy ? '<aside class="analogy"><b>Analogy</b><p>' + link(c.analogy) + '</p></aside>' : '') +
+      explainHtml(c) +
+      (c.analogy ? '<aside class="analogy"><b>In one picture</b><p>' + link(c.analogy) + '</p></aside>' : '') +
+      '<details class="quickref" id="quickref"><summary>Quick reference: tables and technical details</summary>' + link(c.what) + link(c.how) + '</details>' +
       ex('basic', 'Basic', c.basic) +
       ex('intermediate', 'Intermediate', c.intermediate) +
       (c.pitfalls && c.pitfalls.length ? '<section id="pitfalls"><h2>Common pitfalls</h2><ul class="pit">' + c.pitfalls.map(function (p) { return '<li>' + link(p) + '</li>'; }).join('') + '</ul></section>' : '') +
@@ -133,7 +142,8 @@
       '<div class="card"><h3>Unlocks</h3>' + chips(c.unlocks, 'Nothing depends on this directly.') + '</div>' +
       (c.related && c.related.length ? '<div class="card"><h3>Related</h3>' + chips(c.related) + '</div>' : '') +
       '<div class="card refs"><h3>Official references</h3><ul>' + (c.refs || []).map(function (r) { return '<li><a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.t) + ' <span aria-hidden="true">↗</span></a></li>'; }).join('') + '</ul></div>' +
-      '<div class="card toc"><h3>On this page</h3><a href="#/c/' + c.id + '" data-jump="what">What it is</a><a href="#/c/' + c.id + '" data-jump="how">How it works</a><a href="#/c/' + c.id + '" data-jump="basic">Basic example</a><a href="#/c/' + c.id + '" data-jump="intermediate">Intermediate example</a><a href="#/c/' + c.id + '" data-jump="pitfalls">Pitfalls</a><a href="#/c/' + c.id + '" data-jump="check">Check yourself</a></div>' +
+      '<div class="card toc"><h3>On this page</h3>' + explainOf(c).map(function (sct) { return '<a href="#/c/' + c.id + '" data-jump="' + slug(sct[0]) + '">' + esc(sct[0]) + '</a>'; }).join('') +
+      '<a href="#/c/' + c.id + '" data-jump="quickref">Quick reference</a><a href="#/c/' + c.id + '" data-jump="basic">Basic example</a><a href="#/c/' + c.id + '" data-jump="intermediate">Intermediate example</a><a href="#/c/' + c.id + '" data-jump="pitfalls">Pitfalls</a><a href="#/c/' + c.id + '" data-jump="check">Check yourself</a></div>' +
       '</aside></div>' +
       '<nav class="pager">' + (prev ? '<a href="#/c/' + prev.id + '"><small>← Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="r" href="#/c/' + next.id + '"><small>Next →</small>' + esc(next.title) + '</a>' : '') + '</nav>' +
       '</article>';
@@ -168,13 +178,12 @@
   // ---------- voice: read the lesson aloud ----------
   function lessonText(c) {
     var parts = [c.title + '.', plain(c.summary)];
-    ['what', 'how'].forEach(function (id) {
-      var el = document.getElementById(id); if (!el) return;
+    document.querySelectorAll('.explain .ex-sec').forEach(function (el) {
       var copy = el.cloneNode(true);
-      copy.querySelectorAll('pre, table, h2').forEach(function (x) { x.remove(); });
-      parts.push((id === 'what' ? 'What it is. ' : 'How it works. ') + copy.innerText);
+      copy.querySelectorAll('pre, table, .ex-n').forEach(function (x) { x.remove(); });
+      var h = copy.querySelector('h2'); var head = h ? h.innerText : ''; if (h) h.remove();
+      parts.push(head + '. ' + copy.innerText);
     });
-    if (c.analogy) parts.push('Here is an analogy. ' + plain(c.analogy));
     if (c.pitfalls && c.pitfalls.length) parts.push('Common pitfalls. ' + c.pitfalls.map(plain).join(' '));
     return parts.join('\n');
   }

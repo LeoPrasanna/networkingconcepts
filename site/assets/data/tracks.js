@@ -11,5 +11,7 @@ var NC = window.NC = {
     { id: 'capstone', title: 'Putting it together', short: 'Capstone', color: '#84cc16', level: 'Review', blurb: 'One end-to-end trace that touches nearly every concept on this site.' }
   ],
   concepts: [],
-  add: function (c) { this.concepts.push(c); }
+  add: function (c) { this.concepts.push(c); },
+  // Beginner-friendly long-form explanation: list of [heading, html] sections, attached after the concept is defined.
+  explain: function (id, sections) { this._explain = this._explain || {}; this._explain[id] = sections; }
 };
