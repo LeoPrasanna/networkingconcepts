@@ -409,7 +409,9 @@
   function showVisitCount() {
     var box = $('#visits'); if (!box) return;
     fetch(GC_SITE + '/counter/TOTAL.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.count || !$('#visits')) return;
+      // GoatCounter caches this total for up to 4 hours; never show a misleading "0".
+      var n = d && parseInt(String(d.count).replace(/[^0-9]/g, ''), 10);
+      if (!n || !$('#visits')) return;
       var b = $('#visits'); b.querySelector('b').textContent = String(d.count); b.hidden = false;
     }).catch(function () { /* blocked or offline: keep it hidden */ });
   }
