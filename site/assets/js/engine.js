@@ -60,6 +60,7 @@
       var s = this.s, H = s.h || 360, self = this;
       this.host.classList.add('sp');
       this.host.innerHTML =
+        (s.intro ? '<p class="sp-intro"><b>What you’re looking at:</b> ' + esc(s.intro) + '</p>' : '') +
         '<div class="sp-stage"></div>' +
         '<div class="sp-bar"><div class="sp-ctrls">' +
         '<button type="button" data-a="restart" title="Restart" aria-label="Restart">&#8634;</button>' +
@@ -74,6 +75,8 @@
       var svg = el('svg', { viewBox: '0 0 800 ' + H, role: 'img', 'aria-label': s.title || 'Animated network diagram' }, stage);
       var gz = el('g', {}, svg), gl = el('g', {}, svg), gn = el('g', {}, svg);
       this.gp = el('g', { 'class': 'sp-packets' }, svg);
+      this.gb = el('g', { 'class': 'sp-bubbles' }, svg);
+      this.H = H;
 
       (s.zones || []).forEach(function (z) {
         el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 14, 'class': 'sp-zone z-' + (z.c || 'blue') }, gz);
@@ -113,7 +116,7 @@
 
       var ol = this.host.querySelector('.sp-steps');
       ol.innerHTML = this.steps.map(function (st, k) {
-        return '<li><button type="button" data-a="goto" data-k="' + k + '">' + esc(st.caption) + '</button></li>';
+        return '<li><button type="button" data-a="goto" data-k="' + k + '" title="' + esc(st.caption) + '">' + esc(st.t || st.caption) + '</button></li>';
       }).join('');
 
       this.host.addEventListener('click', function (e) {
@@ -146,8 +149,8 @@
     }
     _caption(k) {
       var cap = this.host.querySelector('.sp-caption');
-      if (k < 0) cap.textContent = this.s.intro || 'Press Play to watch the whole flow, or use ⏭ to go one step at a time.';
-      else cap.innerHTML = '<b>Step ' + (k + 1) + '.</b> ' + esc(this.steps[k].caption);
+      if (k < 0) cap.innerHTML = '<span class="sp-text">Press <b>Play</b> to watch the whole story, or use <b>⏭</b> to go one step at a time and read each explanation.</span>';
+      else cap.innerHTML = '<span class="sp-step">Step ' + (k + 1) + ' of ' + this.steps.length + '</span>' + (this.steps[k].t ? '<b class="sp-title">' + esc(this.steps[k].t) + '</b>' : '') + '<span class="sp-text">' + esc(this.steps[k].caption) + '</span>';
       this.host.querySelector('.sp-count').textContent = Math.max(0, k + 1) + ' / ' + this.steps.length;
       this.host.querySelectorAll('.sp-steps li').forEach(function (li, j) {
         li.classList.toggle('active', j === k); li.classList.toggle('done', j < k);
@@ -160,16 +163,38 @@
       else { b.innerHTML = '&#9654; Play'; b.setAttribute('aria-label', 'Play'); }
     }
 
+    _bubble(st) {
+      while (this.gb.firstChild) this.gb.removeChild(this.gb.firstChild);
+      if (!st || !st.say || !this.nodes[st.say.at]) return;
+      var n = this.nodes[st.say.at].def, text = st.say.text, w = Math.min(330, text.length * 6.9 + 24);
+      var g, tail, x, y;
+      if (n.kind === 'bar' && n.y <= 95) {   // top bar: put the bubble beside it, toward the middle
+        var bw = (n.w || 200) / 2, right = n.x < 400;
+        x = right ? n.x + bw + 14 + w / 2 : n.x - bw - 14 - w / 2; y = n.y;
+        tail = right ? 'M' + (-w / 2 + 1) + ',-6 L' + (-w / 2 - 10) + ',0 L' + (-w / 2 + 1) + ',6' : 'M' + (w / 2 - 1) + ',-6 L' + (w / 2 + 10) + ',0 L' + (w / 2 - 1) + ',6';
+      } else {
+        var bar = n.kind === 'bar', up = n.y > 95;
+        y = bar ? (up ? n.y - 44 : n.y + 44) : (up ? n.y - 62 : n.y + 82);
+        x = Math.max(w / 2 + 6, Math.min(800 - w / 2 - 6, n.x));
+        var tx = n.x - x;
+        tail = up ? 'M' + (tx - 7) + ',13 L' + tx + ',24 L' + (tx + 7) + ',13' : 'M' + (tx - 7) + ',-13 L' + tx + ',-24 L' + (tx + 7) + ',-13';
+      }
+      g = el('g', { 'class': 'sp-bubble', transform: 'translate(' + x + ',' + y + ')' }, this.gb);
+      el('path', { d: tail }, g);
+      el('rect', { x: -w / 2, y: -14, width: w, height: 28, rx: 10 }, g);
+      var t = el('text', { y: 5, 'text-anchor': 'middle' }, g); t.textContent = text;
+    }
     async _playStep(k, gen) {
       var st = this.steps[k], self = this; if (!st) return;
       this.i = k + 1;
+      this._bubble(st);
       this._applyState(k - 1);
       this._caption(k);
       this._hl(k);
       var talk = this.narr && this.narr.enabled && this.narr.supported ? this.narr.speak(st.caption) : null;
       var ps = (st.packets || []).map(function (p) { return self._packet(p, gen); });
       if (talk) ps.push(talk);
-      if (!(st.packets || []).length) ps.push(wait(talk ? 400 : (REDUCED ? 300 : 1300 / this.speed)));
+      if (!(st.packets || []).length) ps.push(wait(talk ? 400 : (REDUCED ? 300 : 900 / this.speed)));
       await Promise.all(ps);
       if (gen !== this.gen) return;
       this._applyState(k);
@@ -234,7 +259,7 @@
       while (this.playing && gen === this.gen && this.i < this.steps.length) {
         await this._playStep(this.i, gen);
         if (gen !== this.gen) return;
-        if (this.playing && this.i < this.steps.length) await wait(REDUCED ? 700 : (this.narr && this.narr.enabled ? 350 : 900) / this.speed);
+        if (this.playing && this.i < this.steps.length) await wait(this.narr && this.narr.enabled ? 450 / this.speed : this._readMs(this.i - 1));
       }
       if (gen === this.gen) { this.playing = false; this._btn(); }
     }
@@ -243,10 +268,15 @@
       if (this.narr && this.playing) this.narr.cancel();
       this.gen++; this.playing = false;
       while (this.gp.firstChild) this.gp.removeChild(this.gp.firstChild);
+      if (this.gb) while (this.gb.firstChild) this.gb.removeChild(this.gb.firstChild);
       this._btn();
     }
     pause() { var k = this.i - 1; this.stop(); this._applyState(k); this._hl(k); this._btn(); }
     restart() { this.stop(); this.i = 0; this._applyState(-1); this._caption(-1); this.play(); }
+    _readMs(k) {   // time to read a caption when nobody is narrating it
+      var st = this.steps[k] || {}, len = ((st.t || '') + ' ' + (st.caption || '')).length;
+      return Math.max(1600, Math.min(9000, len * 38)) / this.speed;
+    }
     next() { var k = this.i; this.stop(); if (k < this.steps.length) this._playStep(k, this.gen); }
     prev() { var k = Math.max(0, this.i - 2); this.stop(); this._playStep(k, this.gen); }
     goto(k) { this.stop(); this._playStep(k, this.gen); }

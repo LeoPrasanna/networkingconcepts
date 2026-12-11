@@ -13,5 +13,20 @@ var NC = window.NC = {
   concepts: [],
   add: function (c) { this.concepts.push(c); },
   // Beginner-friendly long-form explanation: list of [heading, html] sections, attached after the concept is defined.
-  explain: function (id, sections) { this._explain = this._explain || {}; this._explain[id] = sections; }
+  explain: function (id, sections) { this._explain = this._explain || {}; this._explain[id] = sections; },
+  // Beginner diagram text: intro + one [title, caption, opts] per scene step (opts: say {at, text}, l [packet labels]).
+  // Applied straight onto the concept's scene so the site, narration and validator all see the same text.
+  sceneText: function (id, intro, steps) {
+    var c = this.concepts.find(function (x) { return x.id === id; }), errs = this._sceneErr = this._sceneErr || [];
+    if (!c) { errs.push('sceneText for unknown concept ' + id); return; }
+    if (steps.length !== c.scene.steps.length) errs.push(id + ': sceneText has ' + steps.length + ' steps, scene has ' + c.scene.steps.length);
+    c.scene.intro = intro;
+    steps.forEach(function (s, i) {
+      var st = c.scene.steps[i]; if (!st) return;
+      st.t = s[0]; st.caption = s[1];
+      var o = s[2] || {};
+      if (o.say) st.say = o.say;
+      if (o.l) o.l.forEach(function (lab, k) { if (st.packets && st.packets[k]) st.packets[k].label = lab; });
+    });
+  }
 };

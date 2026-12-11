@@ -15,6 +15,7 @@ for (const s of scripts) vm.runInContext(readFileSync(path.join(root, s), 'utf8'
 const NC = ctx.NC;
 
 const errors = [];
+for (const e of (NC._sceneErr || [])) errors.push(`[scene text] ${e}`);
 for (const id of Object.keys(NC._explain || {})) if (!NC.concepts.some(c => c.id === id)) errors.push(`[${id}] explanation for unknown concept`);
 const err = (id, msg) => errors.push(`[${id}] ${msg}`);
 const trackIdx = Object.fromEntries(NC.tracks.map((t, i) => [t.id, i]));
@@ -57,11 +58,14 @@ for (const c of NC.concepts) {
   }
   for (const l of s.links || []) for (const e of [l[0], l[1]]) if (!nodes.has(e)) err(c.id, `link to unknown node "${e}"`);
   if (!s.steps || s.steps.length < 3) err(c.id, 'scene needs at least 3 steps');
+  if (!s.intro) err(c.id, 'scene has no intro');
   (s.steps || []).forEach((st, i) => {
     if (!st.caption) err(c.id, `step ${i + 1} has no caption`);
     for (const p of st.packets || []) for (const e of p.path || []) if (!nodes.has(e)) err(c.id, `step ${i + 1} path uses unknown node "${e}"`);
     for (const k of Object.keys(st.set || {})) if (!nodes.has(k)) err(c.id, `step ${i + 1} sets unknown node "${k}"`);
     for (const k of st.hl || []) if (!nodes.has(k)) err(c.id, `step ${i + 1} highlights unknown node "${k}"`);
+    if (st.say && !nodes.has(st.say.at)) err(c.id, `step ${i + 1} speech bubble on unknown node "${st.say.at}"`);
+    if (!st.t) err(c.id, `step ${i + 1} has no title`);
   });
 }
 // prerequisite cycles

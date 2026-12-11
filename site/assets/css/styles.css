@@ -332,3 +332,16 @@ body.wide #main { max-width: none; }
 .quickref > summary { cursor: pointer; font-weight: 700; }
 .quickref[open] > summary { margin-bottom: 10px; }
 .toc a { line-height: 1.35; padding: 4px 0; }
+
+/* ---------- diagram explanations ---------- */
+.sp-intro { margin: 0; padding: 12px 18px; font-size: 14.5px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--panel); }
+.sp-intro b { color: var(--text); }
+.sp-caption { display: flex; flex-direction: column; gap: 3px; padding: 6px 18px 16px; min-height: 5.2em; }
+.sp-step { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent2); }
+.sp-title { font-size: 17px; }
+.sp-text { font-size: 15.5px; line-height: 1.6; }
+.sp-bubble rect { fill: #fff8dc; stroke: #f59e0b; stroke-width: 1.5; filter: drop-shadow(0 3px 6px rgba(0,0,0,.3)); }
+.sp-bubble path { fill: #fff8dc; stroke: #f59e0b; stroke-width: 1.5; }
+.sp-bubble text { fill: #1f2937; font: 600 12.5px var(--sans); }
+.sp-bubble { animation: sp-pop .25s ease-out; }
+@keyframes sp-pop { from { opacity: 0; transform-box: fill-box; } to { opacity: 1; } }
