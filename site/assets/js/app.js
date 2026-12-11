@@ -77,7 +77,7 @@
       '<h1>Learn networking from the cable to the cloud.</h1>' +
       '<p class="lead">' + order.length + ' concepts, each with an animated diagram you can step through, a plain-language explanation, a basic and an intermediate example, and a link to the official standard (RFC, IEEE, ISO).</p>' +
       '<div class="cta"><a class="btn primary" href="#/c/' + nextUp.id + '">' + (done.size ? 'Continue: ' + esc(nextUp.title) : 'Start with #1 · ' + esc(order[0].title)) + ' →</a><a class="btn" href="#/map">Explore the concept map</a></div>' +
-      progressBar() + '</section>' +
+      progressBar() + '<p class="visits" id="visits" hidden><span aria-hidden="true">👥</span> <b>…</b> visits from learners so far</p></section>' +
       '<section class="how"><div class="card"><h3>1 · Follow the path</h3><p>Tracks are ordered so every concept only depends on what came before. “Learn first” on each page tells you what to read beforehand.</p></div>' +
       '<div class="card"><h3>2 · Watch, then pause</h3><p>Every page has a moving diagram. Use ⏭ to step through one stage at a time and read the caption.</p></div>' +
       '<div class="card"><h3>3 · Try it, check it</h3><p>Run the example commands on your own machine, answer “Check yourself”, then mark the concept as learned.</p></div></section>' +
@@ -415,6 +415,24 @@
     $('#reset').addEventListener('click', function () { done = new Set(); saveDone(); renderSide(); renderAbout(); });
   }
 
+  // ---------- visitor analytics (GoatCounter) ----------
+  var GC_SITE = 'https://networkingconcepts.goatcounter.com';
+  function trackView(tries) {
+    var gc = window.goatcounter;
+    if (gc && typeof gc.count === 'function') {
+      try { gc.count({ path: location.pathname + location.search + (location.hash || '#/') }); } catch (e) { /* ignore */ }
+    } else if ((tries || 0) < 20) {
+      setTimeout(function () { trackView((tries || 0) + 1); }, 500);   // script loads async; retry for ~10 s
+    }
+  }
+  function showVisitCount() {
+    var box = $('#visits'); if (!box) return;
+    fetch(GC_SITE + '/counter/TOTAL.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.count || !$('#visits')) return;
+      var b = $('#visits'); b.querySelector('b').textContent = String(d.count); b.hidden = false;
+    }).catch(function () { /* blocked or offline: keep it hidden */ });
+  }
+
   // ---------- router ----------
   function route() {
     var h = (location.hash || '#/').slice(1), parts = h.split('/').filter(Boolean);
@@ -441,13 +459,13 @@
     else if (r.page === 't' && trackById[r.id]) { renderTrack(trackById[r.id]); title = trackById[r.id].title + ' · ' + title; }
     else if (r.page === 'map') { renderMap(r.id); title = 'Concept map · ' + title; }
     else if (r.page === 'about') { renderAbout(); title = 'About · ' + title; }
-    else if (r.page === 'home') renderHome();
+    else if (r.page === 'home') { renderHome(); showVisitCount(); }
     else main.innerHTML = '<article class="prose"><h1>Page not found</h1><p><a href="#/">Back to the start</a></p></article>';
     document.title = title;
     document.body.classList.remove('nav-open');
     document.body.classList.toggle('wide', r.page === 'map');
     document.querySelectorAll('.topnav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#/' + (r.page === 'home' ? '' : r.page)); });
-    enhance(); markActive();
+    enhance(); markActive(); trackView(0);
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
   }

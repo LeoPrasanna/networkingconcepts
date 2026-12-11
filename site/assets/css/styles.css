@@ -345,3 +345,6 @@ body.wide #main { max-width: none; }
 .sp-bubble text { fill: #1f2937; font: 600 12.5px var(--sans); }
 .sp-bubble { animation: sp-pop .25s ease-out; }
 @keyframes sp-pop { from { opacity: 0; transform-box: fill-box; } to { opacity: 1; } }
+.visits { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: 14.5px; }
+.visits b { color: var(--text); font-size: 16px; }
+.visits[hidden] { display: none; }
