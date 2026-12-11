@@ -46,10 +46,13 @@
     constructor(host, scene, opts) {
       opts = opts || {};
       this.host = host; this.s = scene; this.steps = scene.steps || [];
-      this.i = 0; this.gen = 0; this.playing = false; this.speed = 1;
+      this.i = 0; this.gen = 0; this.playing = false;
       this.nodes = {}; this.links = {};
       this.narr = opts.narrator || null;
+      this.speed = opts.speed || 1; this.rates = opts.rates;
       this._build();
+      var hint = this.host.querySelector('.sp-audio-hint');
+      if (hint && opts.audioHint && this.narr && this.narr.enabled) hint.hidden = false;
       this._applyState(-1);
       this._caption(-1);
       this._btn();
@@ -67,7 +70,8 @@
         '<button type="button" data-a="prev" title="Previous step" aria-label="Previous step">&#9198;</button>' +
         '<button type="button" data-a="play" class="sp-play"></button>' +
         '<button type="button" data-a="next" title="Next step" aria-label="Next step">&#9197;</button>' +
-        '<label class="sp-speed">Speed <select data-a="speed"><option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option><option value="1.8">2&times;</option></select></label>' +
+        '<label class="sp-speed">Speed <select data-a="speed" class="speed-sel">' + (this.rates || [0.75, 1, 1.25, 1.5, 2]).map(function (r) { return '<option value="' + r + '"' + (r === self.speed ? ' selected' : '') + '>' + r + '&times;</option>'; }).join('') + '</select></label>' +
+        '<span class="sp-audio-hint" hidden>🔊 Narrated: press <b>Play</b> to hear each step</span>' +
         '</div><div class="sp-count"></div></div>' +
         '<p class="sp-caption" aria-live="polite"></p>' +
         '<details class="sp-all"><summary>All steps</summary><ol class="sp-steps"></ol></details>';
@@ -128,7 +132,10 @@
         else if (a === 'next') self.next();
         else if (a === 'goto') self.goto(+b.getAttribute('data-k'));
       });
-      this.host.querySelector('select').addEventListener('change', function (e) { self.speed = +e.target.value; });
+      this.host.querySelector('select').addEventListener('change', function (e) {
+        self.speed = +e.target.value;
+        if (self.narr && self.narr.setRate) self.narr.setRate(self.speed);   // narration follows the same speed
+      });
     }
 
     _applyState(upto) {

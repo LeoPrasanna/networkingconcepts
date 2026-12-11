@@ -1,21 +1,14 @@
 #!/usr/bin/env node
-// Pre-generates narration MP3s and records them in site/audio/manifest.json. API keys come from the
-// environment (GitHub Actions secrets) and never reach the website.
+// Pre-generates the site's narration with Azure AI Speech and records it in site/audio/manifest.json.
+// One voice for the whole site (default en-IN-AnanyaNeural). The key comes from the environment (GitHub
+// Actions secrets) and never reaches the website. Free F0 tier = 0.5M characters/month.
 //
-// Providers
-//   azure       Azure AI Speech, default voice en-IN-NeerjaNeural (Indian English, female). Free F0 = 0.5M chars/month,
-//               enough for every lesson AND every diagram step in one run.
-//               Needs AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (e.g. centralindia).
-//   elevenlabs  ElevenLabs, default voice Amelia. Free plan = 10k credits/month, so lessons only, spread over months.
-//               Needs ELEVENLABS_API_KEY.
+//   node scripts/tts.mjs --dry-run      show what would be generated (no key needed)
+//   node scripts/tts.mjs                generate (needs AZURE_SPEECH_KEY and AZURE_SPEECH_REGION, e.g. centralindia)
 //
-//   node scripts/tts.mjs --dry-run              show what would be generated (no key needed)
-//   PROVIDER=azure node scripts/tts.mjs         generate
-//
-// Env: PROVIDER (azure|elevenlabs; default: azure if AZURE_SPEECH_KEY is set), VOICE, MAX_CHARS,
-//      INCLUDE_STEPS (1/0; default 1 for azure, 0 for elevenlabs), ONLY (comma-separated concept ids),
-//      ELEVENLABS_MODEL (default eleven_flash_v2_5), AZURE_RATE (SSML prosody rate, default -5%).
-// Only text that changed (or a changed provider/voice) is regenerated. Stops cleanly at the budget or quota.
+// Env: VOICE (default en-IN-AnanyaNeural), MAX_CHARS (default 450000), INCLUDE_STEPS (1/0, default 1),
+//      ONLY (comma-separated concept ids), AZURE_RATE (SSML prosody rate, default -5%).
+// Only text that changed (or a changed voice) is regenerated. Stops cleanly at the budget or quota.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -25,20 +18,14 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const DRY = process.argv.includes('--dry-run');
 const env = process.env;
-const PROVIDER = (env.PROVIDER || (env.AZURE_SPEECH_KEY ? 'azure' : 'elevenlabs')).toLowerCase();
-const AZ = PROVIDER === 'azure';
-const VOICE = env.VOICE || (AZ ? 'en-IN-NeerjaNeural' : 'ZF6FPAbjXT4488VcRRnw');
-const VOICE_LABEL = AZ ? VOICE.replace(/^[a-z]{2}-[A-Z]{2}-/, '').replace(/Neural$/, '') : (env.VOICE ? 'ElevenLabs voice' : 'Amelia');
-const MODEL = env.ELEVENLABS_MODEL || 'eleven_flash_v2_5';
-const BUDGET = Number(env.MAX_CHARS || (AZ ? 450000 : 9000));
-const STEPS = (env.INCLUDE_STEPS ?? (AZ ? '1' : '0')) === '1';
+const PROVIDER = 'azure';
+const VOICE = env.VOICE || 'en-IN-AnanyaNeural';
+const VOICE_LABEL = VOICE.replace(/^[a-z]{2}-[A-Z]{2}-/, '').replace(/Neural$/, '');
+const BUDGET = Number(env.MAX_CHARS || 450000);
+const STEPS = (env.INCLUDE_STEPS ?? '1') === '1';
 const ONLY = (env.ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
 const AZ_RATE = env.AZURE_RATE || '-5%';
-if (!['azure', 'elevenlabs'].includes(PROVIDER)) { console.error(`Unknown PROVIDER "${PROVIDER}"`); process.exit(1); }
-if (!DRY) {
-  if (AZ && !(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION)) { console.error('Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (repository secrets).'); process.exit(1); }
-  if (!AZ && !env.ELEVENLABS_API_KEY) { console.error('Set ELEVENLABS_API_KEY (repository secret).'); process.exit(1); }
-}
+if (!DRY && !(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION)) { console.error('Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (repository secrets).'); process.exit(1); }
 
 // ---------- content (loaded exactly as the site loads it) ----------
 const html = readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -77,21 +64,14 @@ async function synthAzure(text) {
     body: ssml
   });
 }
-async function synthEleven(text) {
-  return fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_64`, {
-    method: 'POST',
-    headers: { 'xi-api-key': env.ELEVENLABS_API_KEY, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-    body: JSON.stringify({ text, model_id: MODEL, voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.2, use_speaker_boost: true } })
-  });
-}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let lastCall = 0;
 async function synth(text) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const gap = AZ ? 3200 : 500;                      // Azure F0 allows ~20 requests/minute
+    const gap = 3200;                                 // Azure F0 allows ~20 requests/minute
     const wait = lastCall + gap - Date.now(); if (wait > 0) await sleep(wait);
     lastCall = Date.now();
-    const res = AZ ? await synthAzure(text) : await synthEleven(text);
+    const res = await synthAzure(text);
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     const body = await res.text();
     if ((res.status === 429 || res.status >= 500) && attempt < 3) { const s = Number(res.headers.get('retry-after')) || 15 * (attempt + 1); console.log(`  rate limited, retrying in ${s}s`); await sleep(s * 1000); continue; }
@@ -105,12 +85,12 @@ const manPath = path.join(root, 'audio', 'manifest.json');
 const manifest = existsSync(manPath) ? JSON.parse(readFileSync(manPath, 'utf8')) : {};
 manifest.lessons ||= {}; manifest.steps ||= {};
 manifest.provider = PROVIDER; manifest.voice = VOICE_LABEL; manifest.voiceId = VOICE;
-manifest.credit = AZ ? `Narration voice: ${VOICE_LABEL} (Microsoft Azure AI Speech)` : `Narration voice: ${VOICE_LABEL} by ElevenLabs (elevenlabs.io)`;
+manifest.credit = `Narration voice: ${VOICE_LABEL} (Microsoft Azure AI Speech)`;
 const save = () => { mkdirSync(path.dirname(manPath), { recursive: true }); writeFileSync(manPath, JSON.stringify(manifest, null, 1) + '\n'); };
-const hashOf = text => createHash('sha256').update(PROVIDER + VOICE + (AZ ? AZ_RATE : MODEL) + text).digest('hex').slice(0, 16);
+const hashOf = text => createHash('sha256').update(PROVIDER + VOICE + AZ_RATE + text).digest('hex').slice(0, 16);
 
 // Preflight (Azure): confirm the voice exists in this region before spending ~15 minutes on requests.
-if (AZ && !DRY) {
+if (!DRY) {
   const r = await fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/voices/list`, { headers: { 'Ocp-Apim-Subscription-Key': env.AZURE_SPEECH_KEY } });
   if (!r.ok) {
     // Diagnose: is the key valid for this region (token endpoint), and does the TTS host answer at all?

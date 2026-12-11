@@ -1,22 +1,17 @@
-name: Generate narration audio
+name: Generate narration audio (Azure AI Speech)
 
 on:
   workflow_dispatch:
     inputs:
-      provider:
-        description: 'azure (Neerja etc., free 0.5M chars/month) or elevenlabs (Amelia, free 10k credits/month)'
-        type: choice
-        options: [azure, elevenlabs]
-        default: azure
       voice:
-        description: 'Azure: en-IN-NeerjaNeural, en-IN-AnanyaNeural, en-IN-KavyaNeural, en-IN-AashiNeural … ElevenLabs: voice id (blank = Amelia)'
-        default: 'en-IN-NeerjaNeural'
+        description: 'Azure voice for the whole site (e.g. en-IN-AnanyaNeural)'
+        default: 'en-IN-AnanyaNeural'
       include_steps:
         description: 'Also voice every diagram step'
         type: boolean
         default: true
       max_chars:
-        description: 'Character budget for this run (blank = 450000 for Azure, 9000 for ElevenLabs)'
+        description: 'Character budget for this run (blank = 450000)'
         default: ''
       only:
         description: 'Optional: comma-separated concept ids to (re)generate'
@@ -41,14 +36,12 @@ jobs:
           node-version: 20
       - name: Generate MP3s for new or changed text
         env:
-          PROVIDER: ${{ inputs.provider }}
-          VOICE: ${{ inputs.provider == 'elevenlabs' && (startsWith(inputs.voice, 'en-') && '' || inputs.voice) || inputs.voice }}
+          VOICE: ${{ inputs.voice }}
           INCLUDE_STEPS: ${{ inputs.include_steps && '1' || '0' }}
           MAX_CHARS: ${{ inputs.max_chars }}
           ONLY: ${{ inputs.only }}
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           [ -z "$MAX_CHARS" ] && unset MAX_CHARS
           [ -z "$VOICE" ] && unset VOICE
@@ -60,7 +53,7 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add site/audio
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git commit -m "Narration audio: ${{ inputs.provider }} ${{ inputs.voice }}"
+          git commit -m "Narration audio: ${{ inputs.voice }}"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Redeploy the site

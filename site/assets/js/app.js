@@ -17,11 +17,10 @@
   var done = new Set(store.get('nc.done', []));
   var player = null;
   var N = window.Narrator;
-  var AUDIO = null, audioEl = null;   // pre-generated ElevenLabs lesson MP3s (audio/manifest.json), if any
+  var AUDIO = null;   // pre-recorded Azure narration (audio/manifest.json): lesson and diagram-step MP3s
   fetch('audio/manifest.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
     .then(function (m) { AUDIO = m; var r = route(); if (m && r.page === 'c' && byId[r.id] && $('#listen')) wireListen(byId[r.id]); })
     .catch(function () { /* no audio: browser voice is used */ });
-  function stopAudio() { if (audioEl) { audioEl.pause(); audioEl.src = ''; audioEl = null; } }
   var main = $('#main'), side = $('#side');
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -127,7 +126,7 @@
       '<header class="c-head"><div class="badges"><span class="b n">#' + c.n + '</span><span class="b">' + esc(c.layer) + '</span><span class="b lvl ' + c.level.toLowerCase() + '">' + c.level + '</span></div>' +
       '<div class="c-title"><h1>' + esc(c.title) + '</h1><button type="button" class="btn mark' + (learned ? ' on' : '') + '" id="mark">' + (learned ? '&#10003; Learned' : 'Mark as learned') + '</button></div>' +
       '<p class="lead">' + link(c.summary) + '</p>' +
-      (N.supported ? '<div class="listen" id="listen"><button type="button" class="btn lbtn" data-l="play"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg> Listen to this lesson</button><button type="button" class="btn lbtn" data-l="pause" hidden>&#10074;&#10074; Pause</button><button type="button" class="btn lbtn" data-l="resume" hidden>&#9654; Resume</button><button type="button" class="btn lbtn" data-l="stop" hidden>&#9632; Stop</button><span class="lstate" aria-live="polite"></span></div>' : '') +
+      (N.supported ? '<div class="listen" id="listen" hidden><button type="button" class="btn primary lbtn lbig" data-l="play"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5" fill="currentColor"/><rect x="17" y="14" width="4" height="6" rx="1.5" fill="currentColor"/></svg> Listen to this lesson</button><button type="button" class="btn lbtn" data-l="pause" hidden>&#10074;&#10074; Pause</button><button type="button" class="btn lbtn" data-l="resume" hidden>&#9654; Resume</button><button type="button" class="btn lbtn" data-l="stop" hidden>&#9632; Stop</button><label class="lspeed">Speed ' + speedSelect('l-speed') + '</label><span class="lstate" aria-live="polite"></span></div>' : '') +
       '</header>' +
       '<section class="viz" aria-label="Animated diagram"><div id="player"></div></section>' +
       '<div class="c-grid"><div class="c-main">' +
@@ -148,7 +147,7 @@
       '</aside></div>' +
       '<nav class="pager">' + (prev ? '<a href="#/c/' + prev.id + '"><small>← Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="r" href="#/c/' + next.id + '"><small>Next →</small>' + esc(next.title) + '</a>' : '') + '</nav>' +
       '</article>';
-    player = new window.ScenePlayer($('#player'), c.scene, { autoplay: true, narrator: stepNarrator(c) });
+    player = new window.ScenePlayer($('#player'), c.scene, { autoplay: canAutoplay(), narrator: stepNarrator(c), speed: N.rate, rates: N.rates, audioHint: true });
     if (N.supported) wireListen(c);
     $('#mark').addEventListener('click', function () {
       if (done.has(c.id)) done.delete(c.id); else done.add(c.id);
@@ -162,8 +161,19 @@
     });
   }
 
-  // Diagram narration for one concept: plays the recorded step MP3 when the manifest has one for this
-  // exact step, otherwise falls back to the browser voice.
+  // One speed for the whole site: the diagram's speed menu and the lesson's speed menu stay in sync.
+  function speedSelect(id) {
+    return '<select id="' + id + '" class="speed-sel" aria-label="Playback speed">' + N.rates.map(function (r) { return '<option value="' + r + '"' + (r === N.rate ? ' selected' : '') + '>' + r + '×</option>'; }).join('') + '</select>';
+  }
+  N.onRate(function (r) { document.querySelectorAll('.speed-sel, .sp select').forEach(function (sel) { sel.value = String(r); }); if (player) player.speed = r; });
+  // With narration on, only autoplay once the visitor has interacted with the page: browsers block sound
+  // before the first click, and a silent "narrated" diagram is confusing. Without narration, always autoplay.
+  function canAutoplay() {
+    if (!N.enabled) return true;
+    var ua = navigator.userActivation;
+    return ua ? ua.hasBeenActive : false;
+  }
+  // Diagram narration for one concept: plays the recorded Azure MP3 for each step (silent if a step has none).
   function stepNarrator(c) {
     return {
       get enabled() { return N.enabled; },
@@ -171,79 +181,49 @@
       speak: function (caption) {
         var k = c.scene.steps.findIndex(function (st) { return st.caption === caption; });
         var rec = AUDIO && AUDIO.steps && AUDIO.steps[c.id] && AUDIO.steps[c.id][k];
-        return rec ? N.playFile(rec.file) : N.speak(caption);
+        return rec ? N.playFile(rec.file) : Promise.resolve();
       },
+      setRate: function (r) { N.setRate(r); },
       cancel: function () { N.cancel(); }
     };
   }
-  // ---------- voice: read the lesson aloud ----------
-  function lessonText(c) {
-    var parts = [c.title + '.', plain(c.summary)];
-    document.querySelectorAll('.explain .ex-sec').forEach(function (el) {
-      var copy = el.cloneNode(true);
-      copy.querySelectorAll('pre, table, .ex-n').forEach(function (x) { x.remove(); });
-      var h = copy.querySelector('h2'); var head = h ? h.innerText : ''; if (h) h.remove();
-      parts.push(head + '. ' + copy.innerText);
-    });
-    if (c.pitfalls && c.pitfalls.length) parts.push('Common pitfalls. ' + c.pitfalls.map(plain).join(' '));
-    return parts.join('\n');
-  }
+  // ---------- listen to the whole lesson (recorded narration only) ----------
   function wireListen(c) {
     var old = $('#listen'); if (!old) return;
-    var box = old.cloneNode(true); old.parentNode.replaceChild(box, old);
-    var st = box.querySelector('.lstate');
     var track = AUDIO && AUDIO.lessons && AUDIO.lessons[c.id];
-    var credit = box.querySelector('.lcredit');
-    if (track && !credit) { credit = document.createElement('span'); credit.className = 'lcredit'; credit.textContent = 'Voice: ' + (AUDIO.voice || 'Neerja') + (AUDIO.provider === 'azure' ? ' · Azure AI Speech' : ' · ElevenLabs'); box.appendChild(credit); }
+    if (!track) { old.hidden = true; return; }
+    var box = old.cloneNode(true); old.parentNode.replaceChild(box, old);
+    box.hidden = false;
+    var st = box.querySelector('.lstate');
+    if (!box.querySelector('.lcredit')) { var credit = document.createElement('span'); credit.className = 'lcredit'; credit.textContent = 'Voice: ' + (AUDIO.voice || 'Ananya') + ' · Azure AI Speech'; box.appendChild(credit); }
     function show(state) {
       box.querySelector('[data-l=play]').hidden = state !== 'idle';
       box.querySelector('[data-l=pause]').hidden = state !== 'speaking';
       box.querySelector('[data-l=resume]').hidden = state !== 'paused';
       box.querySelector('[data-l=stop]').hidden = state === 'idle';
-      st.textContent = state === 'speaking' ? 'Reading…' : state === 'paused' ? 'Paused' : '';
+      st.textContent = state === 'speaking' ? 'Playing…' : state === 'paused' ? 'Paused' : '';
       box.classList.toggle('on', state !== 'idle');
     }
+    box.querySelector('.speed-sel').addEventListener('change', function () { N.setRate(this.value); });
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-l]'); if (!b) return;
       var a = b.getAttribute('data-l');
-      if (track) {   // recorded narration
-        if (a === 'play') {
-          if (player && player.playing) player.pause();
-          show('speaking');
-          N.playFile(track.file).then(function () { if (box.isConnected && !N.paused) show('idle'); });
-        } else if (a === 'pause') { N.pause(); show('paused'); }
-        else if (a === 'resume') { N.resume(); show('speaking'); }
-        else if (a === 'stop') { N.cancel(); show('idle'); }
-        return;
-      }
       if (a === 'play') {
         if (player && player.playing) player.pause();
         show('speaking');
-        N.speak(lessonText(c)).then(function () { if (box.isConnected && !N.paused) show('idle'); });
+        N.playFile(track.file).then(function () { if (box.isConnected && !N.paused) show('idle'); });
       } else if (a === 'pause') { N.pause(); show('paused'); }
       else if (a === 'resume') { N.resume(); show('speaking'); }
       else if (a === 'stop') { N.cancel(); show('idle'); }
     });
   }
+  function markAudioSeen() { if (!store.get('nc.audio.seen', false)) { store.set('nc.audio.seen', true); voiceIcon(); } }
   function voiceIcon() {
     var b = $('#voice'); b.classList.toggle('on', !!N.enabled); b.classList.toggle('muted', !N.enabled);
-  }
-  function renderVoicePanel() {
-    var p = $('#vpanel'), vs = N.list(), cur = N.current();
-    if (!N.supported) { p.innerHTML = '<h3>Voice narration</h3><p class="vnote">This browser doesn’t support speech. Try Chrome, Edge or Safari.</p>'; return; }
-    var hint = N.hasIndianFemale() ? '' : '<p class="vnote">' + (N.hasIndian() ? 'Only a male Indian English voice was found on this device.' : 'No Indian English voice is installed on this device, so the closest English voice is used.') +
-      ' To add one: <b>Windows</b> Settings → Time &amp; language → Speech → Add voices → English (India). <b>macOS</b> System Settings → Accessibility → Spoken Content → System voice → Manage Voices → English (India). <b>Android</b> Settings → Text-to-speech → Google → Install voice data → English (India). Then reload this page.</p>';
-    p.innerHTML = '<h3>Voice narration</h3>' +
-      '<label class="vrow"><input type="checkbox" id="v-on"' + (N.enabled ? ' checked' : '') + '> Read diagram steps aloud while they play</label>' +
-      '<label class="vlbl" for="v-voice">Voice</label><select id="v-voice">' + (vs.length ? vs.map(function (v) { return '<option value="' + esc(v.name) + '"' + (cur && v.name === cur.name ? ' selected' : '') + '>' + esc(N.describe(v)) + '</option>'; }).join('') : '<option>Loading voices…</option>') + '</select>' +
-      '<label class="vlbl" for="v-rate">Speed <span id="v-rate-val">' + N.rate.toFixed(2) + '×</span></label><input type="range" id="v-rate" min="0.7" max="1.3" step="0.05" value="' + N.rate + '">' +
-      '<div class="vbtns"><button type="button" class="btn" id="v-test">Test voice</button><button type="button" class="btn" id="v-stop">Stop speaking</button></div>' + hint +
-      '<p class="vnote">Each concept page also has a <b>Listen to this lesson</b> button that reads the whole explanation, with Pause and Stop.</p>';
-    $('#v-on').addEventListener('change', function () { N.setEnabled(this.checked); voiceIcon(); });
-    $('#v-voice').addEventListener('change', function () { N.setVoice(this.value); });
-    $('#v-rate').addEventListener('input', function () { N.setRate(+this.value); $('#v-rate-val').textContent = (+this.value).toFixed(2) + '×'; });
-    $('#v-test').addEventListener('click', function () { N.speak('Hello! I will explain each networking concept and read every step of the diagrams for you. You can pause or stop me at any time.'); });
-    $('#v-stop').addEventListener('click', function () { N.cancel(); stopAudio(); });
+    b.classList.toggle('attn', !!N.enabled && !store.get('nc.audio.seen', false));
+    b.querySelector('.ap-text').textContent = N.enabled ? 'Narration on' : 'Narration off';
+    b.setAttribute('aria-pressed', String(!!N.enabled));
+    b.title = N.enabled ? 'Narration on: click to mute' : 'Narration muted: click to turn on';
   }
 
   // ---------- concept map ----------
@@ -411,7 +391,7 @@
       '<h2>How each page is built</h2><ul><li><b>Animated diagram</b>: one scenario, broken into steps you can replay.</li><li><b>What it is / How it works</b>: the mental model, in plain language.</li><li><b>Basic example</b>: something you can run on your own laptop today.</li><li><b>Intermediate example</b>: what it looks like on real servers, routers or in the cloud.</li><li><b>Pitfalls and Check yourself</b>: the mistakes people actually make.</li><li><b>Official references</b>: the primary source, not a blog.</li></ul>' +
       '<h2>Who writes the standards?</h2><ul><li><b>IETF RFCs</b>: the internet protocols (IP, TCP, DNS, HTTP, TLS, BGP…). Read them at <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener">rfc-editor.org</a>.</li><li><b>IEEE 802</b>: LAN technologies (Ethernet 802.3, Wi-Fi 802.11, VLANs/bridging 802.1).</li><li><b>ISO / ITU-T</b>: the OSI reference model.</li><li><b>IANA</b>: the registries (port numbers, special address blocks, root zone).</li></ul>' +
       '<h2>Addresses used in examples</h2><p>Examples use the ranges reserved for documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32, ASNs 64496–64511) and private RFC 1918 ranges, so nothing points at a real system.</p>' +
-      (AUDIO && Object.keys(AUDIO.lessons || {}).length ? '<h2>Narration</h2><p>' + esc(AUDIO.credit || 'Narration voice: Amelia by ElevenLabs') + '.' + (AUDIO.steps && Object.keys(AUDIO.steps).length ? ' Diagram steps are narrated in the same voice.' : ' Diagram steps use your browser’s built-in voice.') + '</p>' : '') +
+      (AUDIO && Object.keys(AUDIO.lessons || {}).length ? '<h2>Narration</h2><p>' + esc(AUDIO.credit || 'Narration voice: Ananya (Microsoft Azure AI Speech)') + '.' + ' Every lesson and diagram step uses this same voice.' + '</p>' : '') +
       '<h2>Your progress</h2><p>Progress is kept only in this browser. ' + progressBar() + '</p><p><button class="btn" id="reset" type="button">Reset progress</button></p></article>';
     $('#reset').addEventListener('click', function () { done = new Set(); saveDone(); renderSide(); renderAbout(); });
   }
@@ -454,7 +434,6 @@
   function render() {
     if (player) { player.destroy(); player = null; }
     if (N) N.cancel();
-    stopAudio();
     var r = route(), title = 'Networking Concepts';
     if (r.page === 'c' && byId[r.id]) { renderConcept(byId[r.id]); title = byId[r.id].title + ' · ' + title; }
     else if (r.page === 't' && trackById[r.id]) { renderTrack(trackById[r.id]); title = trackById[r.id].title + ' · ' + title; }
@@ -488,22 +467,15 @@
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); $('#q').focus(); return; }
-    if (e.key === 'Escape') { N.cancel(); stopAudio(); return; }
+    if (e.key === 'Escape') { N.cancel(); return; }
     var r = route(); if (r.page !== 'c' || !byId[r.id]) return;
     var i = order.indexOf(byId[r.id]);
     if (e.key === 'ArrowRight' && order[i + 1]) location.hash = '#/c/' + order[i + 1].id;
     if (e.key === 'ArrowLeft' && order[i - 1]) location.hash = '#/c/' + order[i - 1].id;
   });
-  $('#voice').addEventListener('click', function (e) {
-    e.stopPropagation();
-    var p = $('#vpanel'), open = p.hidden;
-    if (open) renderVoicePanel();
-    p.hidden = !open; this.setAttribute('aria-expanded', String(open));
-  });
-  document.addEventListener('click', function (e) {
-    var p = $('#vpanel'); if (!p.hidden && !p.contains(e.target)) { p.hidden = true; $('#voice').setAttribute('aria-expanded', 'false'); }
-  });
-  N.onVoices(function () { if (!$('#vpanel').hidden) renderVoicePanel(); });
+  $('#voice').addEventListener('click', function () { N.setEnabled(!N.enabled); markAudioSeen(); voiceIcon(); });
+  // Any use of audio controls (diagram Play, Listen, speed) means the visitor has found the narration.
+  main.addEventListener('click', function (e) { if (e.target.closest('.sp-play, [data-l=play], .speed-sel')) markAudioSeen(); });
   voiceIcon();
   window.addEventListener('hashchange', render);
   renderSide();

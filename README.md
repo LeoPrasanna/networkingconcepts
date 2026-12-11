@@ -72,14 +72,11 @@ Inside template literals, escape backslashes as `\\` and write `<` as `&lt;` in 
 - Learner progress and the theme choice are stored in `localStorage`. Nothing is sent anywhere.
 - The site respects `prefers-reduced-motion`.
 
-## Narration audio (Azure AI Speech or ElevenLabs)
+## Narration audio (Azure AI Speech)
 
-"Listen to this lesson" and the spoken diagram steps play pre-generated MP3s from `site/audio/` whenever they exist, and otherwise fall back to the browser's built-in voice. API keys stay in GitHub secrets and never reach the site.
+Every lesson ("Listen to this lesson") and every diagram step plays a pre-recorded MP3 from `site/audio/`, all in one voice: **Ananya** (`en-IN-AnanyaNeural`). There is no browser text-to-speech and no voice picker. Narration is on by default, and visitors can mute it with the speaker button or change the speed (0.75×–2×). Both choices are remembered in their browser.
 
-| Provider | Secrets | Default voice | Free amount |
-|---|---|---|---|
-| `azure` (recommended) | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` (e.g. `southindia`) | `en-IN-NeerjaNeural` (others: `en-IN-AnanyaNeural`, `en-IN-KavyaNeural`, `en-IN-AashiNeural`) | 0.5M chars/month on F0. The whole site is ~66k chars, so it fits in one run. |
-| `elevenlabs` | `ELEVENLABS_API_KEY` | Amelia | 10k credits/month, non-commercial, attribution required |
-
-To generate: **Actions → "Generate narration audio" → Run workflow**, then pick the provider and voice. The workflow commits the MP3s and redeploys the site. Only text that changed, or a new voice, is regenerated.
-To preview without using any quota: `PROVIDER=azure node scripts/tts.mjs --dry-run`.
+- Secrets: `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` (`centralindia`). The key never reaches the site.
+- To regenerate after editing content, go to **Actions → "Generate narration audio (Azure AI Speech)" → Run workflow**. Only changed text is re-recorded, and the site redeploys automatically.
+- To change the site's voice, run the workflow with a different `voice` value. Everything is re-recorded (about 130k characters, within the free 0.5M chars/month).
+- To preview without using any quota: `node scripts/tts.mjs --dry-run`.
