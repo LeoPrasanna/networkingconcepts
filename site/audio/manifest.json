@@ -170,1047 +170,1047 @@
   "osi-model": [
    {
     "file": "audio/steps/osi-model-1.mp3",
-    "hash": "eb1dd4b7a31110d7",
-    "chars": 131
+    "hash": "9ea81d295299eb22",
+    "chars": 210
    },
    {
     "file": "audio/steps/osi-model-2.mp3",
-    "hash": "a640029bf5281a58",
-    "chars": 93
+    "hash": "207c7abb43f7373e",
+    "chars": 193
    },
    {
     "file": "audio/steps/osi-model-3.mp3",
-    "hash": "2632544afce2f682",
-    "chars": 91
+    "hash": "e2a0075ebdaf7670",
+    "chars": 160
    },
    {
     "file": "audio/steps/osi-model-4.mp3",
-    "hash": "80790d32a02d3075",
-    "chars": 90
+    "hash": "7f63ed75f1819038",
+    "chars": 155
    },
    {
     "file": "audio/steps/osi-model-5.mp3",
-    "hash": "95bf06f37cec134f",
-    "chars": 86
+    "hash": "3941b8df92da2191",
+    "chars": 145
    },
    {
     "file": "audio/steps/osi-model-6.mp3",
-    "hash": "986b708b93de6fd7",
-    "chars": 85
+    "hash": "845c14dc8d5ffef1",
+    "chars": 184
    },
    {
     "file": "audio/steps/osi-model-7.mp3",
-    "hash": "84c7079406619256",
-    "chars": 85
+    "hash": "f677094cf9e5d757",
+    "chars": 190
    }
   ],
   "tcp-ip-model": [
    {
     "file": "audio/steps/tcp-ip-model-1.mp3",
-    "hash": "3adc74d81c9b5dab",
-    "chars": 70
+    "hash": "b69b27f837038529",
+    "chars": 117
    },
    {
     "file": "audio/steps/tcp-ip-model-2.mp3",
-    "hash": "830175da58f6a7dd",
-    "chars": 77
+    "hash": "eb44c4fac3fc870a",
+    "chars": 117
    },
    {
     "file": "audio/steps/tcp-ip-model-3.mp3",
-    "hash": "4a7e3f700edef991",
-    "chars": 104
+    "hash": "f694954e54c09064",
+    "chars": 168
    },
    {
     "file": "audio/steps/tcp-ip-model-4.mp3",
-    "hash": "bbd31e512c7199f8",
-    "chars": 92
+    "hash": "67c719eda757896b",
+    "chars": 180
    },
    {
     "file": "audio/steps/tcp-ip-model-5.mp3",
-    "hash": "9878355d877b882c",
-    "chars": 46
+    "hash": "6b1b68beadd077c2",
+    "chars": 140
    },
    {
     "file": "audio/steps/tcp-ip-model-6.mp3",
-    "hash": "a68f52c6986790b7",
-    "chars": 86
+    "hash": "afd0595a9ad77f36",
+    "chars": 121
    }
   ],
   "encapsulation": [
    {
     "file": "audio/steps/encapsulation-1.mp3",
-    "hash": "942766bf4bbee9d4",
-    "chars": 47
+    "hash": "d51d325d0555281d",
+    "chars": 145
    },
    {
     "file": "audio/steps/encapsulation-2.mp3",
-    "hash": "70d6d1543da9b4da",
-    "chars": 110
+    "hash": "6a1488ace489617d",
+    "chars": 171
    },
    {
     "file": "audio/steps/encapsulation-3.mp3",
-    "hash": "d414bc5c87688558",
-    "chars": 121
+    "hash": "012c37c3fbd139df",
+    "chars": 125
    },
    {
     "file": "audio/steps/encapsulation-4.mp3",
-    "hash": "f00a566724985457",
-    "chars": 117
+    "hash": "48f1a4219988fc93",
+    "chars": 203
    },
    {
     "file": "audio/steps/encapsulation-5.mp3",
-    "hash": "a05fbe070bfad135",
-    "chars": 116
+    "hash": "4afd99e156f20214",
+    "chars": 180
    },
    {
     "file": "audio/steps/encapsulation-6.mp3",
-    "hash": "3380a31b0c23e1d6",
-    "chars": 103
+    "hash": "9c6c50095f1ce2be",
+    "chars": 168
    }
   ],
   "ethernet": [
    {
     "file": "audio/steps/ethernet-1.mp3",
-    "hash": "3ffd7c2e441cbbc3",
-    "chars": 108
+    "hash": "8b824ec7a7174ef8",
+    "chars": 153
    },
    {
     "file": "audio/steps/ethernet-2.mp3",
-    "hash": "b502b921c6a126dc",
-    "chars": 97
+    "hash": "f812d756490c7fc9",
+    "chars": 132
    },
    {
     "file": "audio/steps/ethernet-3.mp3",
-    "hash": "cf64c95c574fc91e",
-    "chars": 92
+    "hash": "087185439af17bba",
+    "chars": 147
    },
    {
     "file": "audio/steps/ethernet-4.mp3",
-    "hash": "977f8ee3685a7391",
-    "chars": 117
+    "hash": "2ab501edf18a5d3d",
+    "chars": 206
    }
   ],
   "wifi": [
    {
     "file": "audio/steps/wifi-1.mp3",
-    "hash": "2dd8e84f61465b2b",
-    "chars": 101
+    "hash": "53c55de128917e99",
+    "chars": 177
    },
    {
     "file": "audio/steps/wifi-2.mp3",
-    "hash": "4171532eb2d7921b",
-    "chars": 78
+    "hash": "77bfe3c0c14a2fb2",
+    "chars": 93
    },
    {
     "file": "audio/steps/wifi-3.mp3",
-    "hash": "647399ab791ccf2f",
-    "chars": 31
+    "hash": "a4d9259e8ce4a6fc",
+    "chars": 108
    },
    {
     "file": "audio/steps/wifi-4.mp3",
-    "hash": "585197efda78e016",
-    "chars": 118
+    "hash": "9cacb8eae2a393c8",
+    "chars": 210
    },
    {
     "file": "audio/steps/wifi-5.mp3",
-    "hash": "816c45420f762ae8",
-    "chars": 104
+    "hash": "00a2ef686cb3d1b2",
+    "chars": 156
    },
    {
     "file": "audio/steps/wifi-6.mp3",
-    "hash": "65050661a70e57b7",
-    "chars": 59
+    "hash": "47567f86ea3d24ba",
+    "chars": 116
    }
   ],
   "mac-address": [
    {
     "file": "audio/steps/mac-address-1.mp3",
-    "hash": "956e8adbafa8d687",
-    "chars": 119
+    "hash": "89c50d348a765e5a",
+    "chars": 182
    },
    {
     "file": "audio/steps/mac-address-2.mp3",
-    "hash": "1835513796ce1049",
-    "chars": 86
+    "hash": "60538ec08300d0f8",
+    "chars": 128
    },
    {
     "file": "audio/steps/mac-address-3.mp3",
-    "hash": "6433ac6747615242",
-    "chars": 76
+    "hash": "fd6ec9cfa5800ab0",
+    "chars": 184
    },
    {
     "file": "audio/steps/mac-address-4.mp3",
-    "hash": "5dfca2a1efa17779",
-    "chars": 100
+    "hash": "edaed960b37ddffc",
+    "chars": 137
    }
   ],
   "switch": [
    {
     "file": "audio/steps/switch-1.mp3",
-    "hash": "12f39e740e6083a5",
-    "chars": 67
+    "hash": "2d3743b130982332",
+    "chars": 87
    },
    {
     "file": "audio/steps/switch-2.mp3",
-    "hash": "7fe01a7058864e49",
-    "chars": 119
+    "hash": "5e719a3aa59c3702",
+    "chars": 147
    },
    {
     "file": "audio/steps/switch-3.mp3",
-    "hash": "1b7053989c4e3424",
-    "chars": 49
+    "hash": "41c912e20d508ef3",
+    "chars": 71
    },
    {
     "file": "audio/steps/switch-4.mp3",
-    "hash": "955f3e140b550dca",
-    "chars": 76
+    "hash": "d968566f5a151983",
+    "chars": 90
    },
    {
     "file": "audio/steps/switch-5.mp3",
-    "hash": "e6b2967f12ab4b82",
-    "chars": 80
+    "hash": "3f18a9bb08b9bcdb",
+    "chars": 129
    },
    {
     "file": "audio/steps/switch-6.mp3",
-    "hash": "96c1c118bf5c05cb",
-    "chars": 95
+    "hash": "81aba944dfab71aa",
+    "chars": 133
    }
   ],
   "arp": [
    {
     "file": "audio/steps/arp-1.mp3",
-    "hash": "b6b9d46feedbc9a5",
-    "chars": 109
+    "hash": "53bb7ce5826c3c72",
+    "chars": 122
    },
    {
     "file": "audio/steps/arp-2.mp3",
-    "hash": "2b036da587e256e9",
-    "chars": 112
+    "hash": "5a726d78d710bf78",
+    "chars": 125
    },
    {
     "file": "audio/steps/arp-3.mp3",
-    "hash": "113686b043703328",
-    "chars": 43
+    "hash": "f333fbffabe197df",
+    "chars": 103
    },
    {
     "file": "audio/steps/arp-4.mp3",
-    "hash": "9111cceee1a6c271",
-    "chars": 45
+    "hash": "f424bc61a9c59089",
+    "chars": 109
    },
    {
     "file": "audio/steps/arp-5.mp3",
-    "hash": "3d415c590d97136b",
-    "chars": 74
+    "hash": "f47b0693c4c24509",
+    "chars": 108
    }
   ],
   "vlan": [
    {
     "file": "audio/steps/vlan-1.mp3",
-    "hash": "fd68b4b573e227c2",
-    "chars": 95
+    "hash": "82168927f4ce2c96",
+    "chars": 145
    },
    {
     "file": "audio/steps/vlan-2.mp3",
-    "hash": "23dbc662527a701c",
-    "chars": 116
+    "hash": "fd21e91e6bab401a",
+    "chars": 152
    },
    {
     "file": "audio/steps/vlan-3.mp3",
-    "hash": "db113d9ca1ba5d3b",
-    "chars": 134
+    "hash": "a59c8f1fc7ba586c",
+    "chars": 175
    },
    {
     "file": "audio/steps/vlan-4.mp3",
-    "hash": "73001da24d19b2f2",
-    "chars": 74
+    "hash": "2cb718cacf778afa",
+    "chars": 86
    }
   ],
   "ip-address": [
    {
     "file": "audio/steps/ip-address-1.mp3",
-    "hash": "f0357247dddab912",
-    "chars": 89
+    "hash": "a749129b13556ae0",
+    "chars": 145
    },
    {
     "file": "audio/steps/ip-address-2.mp3",
-    "hash": "768e1a81a8179f7e",
-    "chars": 97
+    "hash": "8828d5986d3e01b2",
+    "chars": 130
    },
    {
     "file": "audio/steps/ip-address-3.mp3",
-    "hash": "2b1062d6b5fd8eaf",
-    "chars": 160
+    "hash": "6fe1794243f4cdcb",
+    "chars": 211
    },
    {
     "file": "audio/steps/ip-address-4.mp3",
-    "hash": "1c8dbc9cf04f8cb8",
-    "chars": 83
+    "hash": "b78049fb391c35ba",
+    "chars": 128
    }
   ],
   "ipv6": [
    {
     "file": "audio/steps/ipv6-1.mp3",
-    "hash": "37593beb56df5551",
-    "chars": 87
+    "hash": "408e1ca52cfd2004",
+    "chars": 150
    },
    {
     "file": "audio/steps/ipv6-2.mp3",
-    "hash": "0f70efc845789c5e",
-    "chars": 74
-   },
-   {
-    "file": "audio/steps/ipv6-3.mp3",
-    "hash": "51c07caf8d743d65",
-    "chars": 109
-   },
-   {
-    "file": "audio/steps/ipv6-4.mp3",
-    "hash": "109e05966b22b744",
-    "chars": 94
-   },
-   {
-    "file": "audio/steps/ipv6-5.mp3",
-    "hash": "b6a4f3f5d352c612",
+    "hash": "43a1b643cac4bc64",
     "chars": 115
    },
    {
+    "file": "audio/steps/ipv6-3.mp3",
+    "hash": "c8dda42bd96be911",
+    "chars": 118
+   },
+   {
+    "file": "audio/steps/ipv6-4.mp3",
+    "hash": "c9de84bfd1895a8b",
+    "chars": 127
+   },
+   {
+    "file": "audio/steps/ipv6-5.mp3",
+    "hash": "aa92a6de64f6d078",
+    "chars": 131
+   },
+   {
     "file": "audio/steps/ipv6-6.mp3",
-    "hash": "a970dd0d5a6010d9",
-    "chars": 80
+    "hash": "e718689237d6d5e5",
+    "chars": 133
    }
   ],
   "subnet": [
    {
     "file": "audio/steps/subnet-1.mp3",
-    "hash": "616cc45aa45bd26c",
-    "chars": 99
+    "hash": "758d23dd6055a2f3",
+    "chars": 129
    },
    {
     "file": "audio/steps/subnet-2.mp3",
-    "hash": "dbb413c3e0effce9",
-    "chars": 81
+    "hash": "429fbf432a96c222",
+    "chars": 95
    },
    {
     "file": "audio/steps/subnet-3.mp3",
-    "hash": "6444c5e3dfcdc334",
-    "chars": 106
+    "hash": "f629f5e7e6d789ff",
+    "chars": 114
    },
    {
     "file": "audio/steps/subnet-4.mp3",
-    "hash": "5f81e0dfb451d5e4",
-    "chars": 82
+    "hash": "05ba006c6eceb66e",
+    "chars": 119
    }
   ],
   "static-ip": [
    {
     "file": "audio/steps/static-ip-1.mp3",
-    "hash": "37f108e35a5e46f8",
-    "chars": 80
+    "hash": "b2b6bdfc9cbb9226",
+    "chars": 136
    },
    {
     "file": "audio/steps/static-ip-2.mp3",
-    "hash": "d0517ad0bbc10f44",
-    "chars": 126
+    "hash": "1ecff5fd622d1c0a",
+    "chars": 128
    },
    {
     "file": "audio/steps/static-ip-3.mp3",
-    "hash": "73b05a7788c61f0d",
-    "chars": 28
+    "hash": "0ab0b79d5e1bd1dd",
+    "chars": 81
    },
    {
     "file": "audio/steps/static-ip-4.mp3",
-    "hash": "556618b1b2d70d8d",
-    "chars": 124
+    "hash": "7f5e8904906b1e94",
+    "chars": 143
    },
    {
     "file": "audio/steps/static-ip-5.mp3",
-    "hash": "d855c7be5207643e",
-    "chars": 101
+    "hash": "9c013737c58a66a9",
+    "chars": 135
    }
   ],
   "dhcp": [
    {
     "file": "audio/steps/dhcp-1.mp3",
-    "hash": "a4d39cbb9e0165b8",
-    "chars": 85
+    "hash": "dfaefa4d7eb5cb4c",
+    "chars": 103
    },
    {
     "file": "audio/steps/dhcp-2.mp3",
-    "hash": "472a33f59985d450",
-    "chars": 93
+    "hash": "b32b8d212ef47bf5",
+    "chars": 138
    },
    {
     "file": "audio/steps/dhcp-3.mp3",
-    "hash": "dd57a8cdab2a80d9",
-    "chars": 97
+    "hash": "cb4ea54d73aaeb3b",
+    "chars": 103
    },
    {
     "file": "audio/steps/dhcp-4.mp3",
-    "hash": "6cdbe92bd694fb78",
-    "chars": 80
+    "hash": "9231d2e5be7629fa",
+    "chars": 115
    },
    {
     "file": "audio/steps/dhcp-5.mp3",
-    "hash": "98a7b66f8dd37a64",
-    "chars": 105
+    "hash": "200d749f814d54c4",
+    "chars": 116
    },
    {
     "file": "audio/steps/dhcp-6.mp3",
-    "hash": "7e69aef911b0515c",
-    "chars": 117
+    "hash": "56c8ce2eea423d4b",
+    "chars": 121
    }
   ],
   "nat": [
    {
     "file": "audio/steps/nat-1.mp3",
-    "hash": "9d6768b3f65fc200",
-    "chars": 58
+    "hash": "f6d6fbb23407ca52",
+    "chars": 77
    },
    {
     "file": "audio/steps/nat-2.mp3",
-    "hash": "3c3eb6f0ae4205ad",
-    "chars": 89
+    "hash": "17ccde5577b1e18d",
+    "chars": 161
    },
    {
     "file": "audio/steps/nat-3.mp3",
-    "hash": "e7f903e56ed53851",
-    "chars": 68
+    "hash": "2c595037acbf3871",
+    "chars": 84
    },
    {
     "file": "audio/steps/nat-4.mp3",
-    "hash": "4a30e6c1bd9ad0ca",
-    "chars": 92
+    "hash": "08004a111aca2d11",
+    "chars": 121
    },
    {
     "file": "audio/steps/nat-5.mp3",
-    "hash": "15f297276d47000b",
-    "chars": 41
+    "hash": "993a97e2d09d0e8f",
+    "chars": 48
    },
    {
     "file": "audio/steps/nat-6.mp3",
-    "hash": "2e55b5f87a2ebdc1",
-    "chars": 96
+    "hash": "8c8faf308726be44",
+    "chars": 131
    },
    {
     "file": "audio/steps/nat-7.mp3",
-    "hash": "a13a0cd0d8a1aada",
-    "chars": 98
+    "hash": "23150e09ebab4c79",
+    "chars": 160
    }
   ],
   "router": [
    {
     "file": "audio/steps/router-1.mp3",
-    "hash": "95244c4c5c6d033f",
-    "chars": 71
+    "hash": "8ddacc63c27d26ca",
+    "chars": 130
    },
    {
     "file": "audio/steps/router-2.mp3",
-    "hash": "3c3db88fe675e4aa",
-    "chars": 91
+    "hash": "33167efe46d710cf",
+    "chars": 129
    },
    {
     "file": "audio/steps/router-3.mp3",
-    "hash": "5bbcb97cebefba7b",
-    "chars": 87
+    "hash": "c2baefe2d2f35805",
+    "chars": 146
    },
    {
     "file": "audio/steps/router-4.mp3",
-    "hash": "86686dae5beedfbc",
-    "chars": 88
+    "hash": "376d672e071e5f8e",
+    "chars": 142
    }
   ],
   "default-gateway": [
    {
     "file": "audio/steps/default-gateway-1.mp3",
-    "hash": "17653b1324d48a7b",
-    "chars": 112
+    "hash": "964f1f54d5851145",
+    "chars": 154
    },
    {
     "file": "audio/steps/default-gateway-2.mp3",
-    "hash": "5ae04a3eb2b5c565",
-    "chars": 48
+    "hash": "1e1d988403d7db09",
+    "chars": 178
    },
    {
     "file": "audio/steps/default-gateway-3.mp3",
-    "hash": "520a769c84271a46",
-    "chars": 33
+    "hash": "ef936b33fea1c347",
+    "chars": 40
    },
    {
     "file": "audio/steps/default-gateway-4.mp3",
-    "hash": "b459877a2db3af6e",
-    "chars": 79
+    "hash": "293673c0b5c1bc14",
+    "chars": 128
    },
    {
     "file": "audio/steps/default-gateway-5.mp3",
-    "hash": "1bd0ca5660d3aa43",
-    "chars": 31
+    "hash": "a2e24327a43b2d79",
+    "chars": 92
    },
    {
     "file": "audio/steps/default-gateway-6.mp3",
-    "hash": "d2cdaa083e95a634",
-    "chars": 129
+    "hash": "6ec862abbd27b2e4",
+    "chars": 130
    }
   ],
   "routing-table": [
    {
     "file": "audio/steps/routing-table-1.mp3",
-    "hash": "214074cfd80292c6",
-    "chars": 105
+    "hash": "4bf41b5427fc0915",
+    "chars": 130
    },
    {
     "file": "audio/steps/routing-table-2.mp3",
-    "hash": "124eaf9b36dbe402",
-    "chars": 101
+    "hash": "cb8e02c1cc7cd630",
+    "chars": 134
    },
    {
     "file": "audio/steps/routing-table-3.mp3",
-    "hash": "68b22e20a7a6efef",
-    "chars": 85
+    "hash": "dd6b9abfa3aae97d",
+    "chars": 103
    },
    {
     "file": "audio/steps/routing-table-4.mp3",
-    "hash": "0fb5a8f2b1745868",
-    "chars": 117
+    "hash": "2df82e036453a5ad",
+    "chars": 148
    }
   ],
   "static-routing": [
    {
     "file": "audio/steps/static-routing-1.mp3",
-    "hash": "83a015140f6d3388",
-    "chars": 99
+    "hash": "11338aabb1135308",
+    "chars": 115
    },
    {
     "file": "audio/steps/static-routing-2.mp3",
-    "hash": "9ad1e7ee8081ceb7",
-    "chars": 68
+    "hash": "2755c937f6809a2a",
+    "chars": 86
    },
    {
     "file": "audio/steps/static-routing-3.mp3",
-    "hash": "59e32704afed4fe8",
-    "chars": 27
+    "hash": "97686c889a86bf95",
+    "chars": 89
    },
    {
     "file": "audio/steps/static-routing-4.mp3",
-    "hash": "382d59b032592ce4",
-    "chars": 92
+    "hash": "9927cfe12716d598",
+    "chars": 136
    },
    {
     "file": "audio/steps/static-routing-5.mp3",
-    "hash": "798bc75e828c858f",
-    "chars": 57
+    "hash": "444126d1ee95481b",
+    "chars": 106
    }
   ],
   "ospf": [
    {
     "file": "audio/steps/ospf-1.mp3",
-    "hash": "1cc37a55e5250baf",
-    "chars": 87
-   },
-   {
-    "file": "audio/steps/ospf-2.mp3",
-    "hash": "6a739ef9e0601834",
-    "chars": 82
-   },
-   {
-    "file": "audio/steps/ospf-3.mp3",
-    "hash": "402b582b088c3193",
-    "chars": 62
-   },
-   {
-    "file": "audio/steps/ospf-4.mp3",
-    "hash": "57bee09f3ce00d8e",
-    "chars": 92
-   },
-   {
-    "file": "audio/steps/ospf-5.mp3",
-    "hash": "2a062598dc285014",
-    "chars": 37
-   },
-   {
-    "file": "audio/steps/ospf-6.mp3",
-    "hash": "5d02cba8ea4b8313",
+    "hash": "bed0dbc39c3ce4b2",
     "chars": 97
    },
    {
+    "file": "audio/steps/ospf-2.mp3",
+    "hash": "1d1aa46b210bca05",
+    "chars": 131
+   },
+   {
+    "file": "audio/steps/ospf-3.mp3",
+    "hash": "e91e3b34c5dd7084",
+    "chars": 73
+   },
+   {
+    "file": "audio/steps/ospf-4.mp3",
+    "hash": "55a1823cee167dca",
+    "chars": 121
+   },
+   {
+    "file": "audio/steps/ospf-5.mp3",
+    "hash": "a77740d96c6b9fc9",
+    "chars": 55
+   },
+   {
+    "file": "audio/steps/ospf-6.mp3",
+    "hash": "747f2ca55e09fc9c",
+    "chars": 127
+   },
+   {
     "file": "audio/steps/ospf-7.mp3",
-    "hash": "ca6ea5203792fd9b",
-    "chars": 62
+    "hash": "79f74b7aad81bbca",
+    "chars": 127
    }
   ],
   "bgp": [
    {
     "file": "audio/steps/bgp-1.mp3",
-    "hash": "c26086c57ab1de5c",
-    "chars": 110
+    "hash": "d1acbcef27cad45d",
+    "chars": 200
    },
    {
     "file": "audio/steps/bgp-2.mp3",
-    "hash": "e36197576c768676",
-    "chars": 85
+    "hash": "d298e697e9dd1457",
+    "chars": 111
    },
    {
     "file": "audio/steps/bgp-3.mp3",
-    "hash": "d8b9f41bd081efa6",
-    "chars": 91
+    "hash": "1bd5a136c83649c3",
+    "chars": 109
    },
    {
     "file": "audio/steps/bgp-4.mp3",
-    "hash": "603b55484a7bbcea",
-    "chars": 95
+    "hash": "0ef4e05a34f8760a",
+    "chars": 53
    },
    {
     "file": "audio/steps/bgp-5.mp3",
-    "hash": "2bd1e445fb63381d",
-    "chars": 64
+    "hash": "cd69bb9f8903fd63",
+    "chars": 108
    },
    {
     "file": "audio/steps/bgp-6.mp3",
-    "hash": "f9425db0eecd800d",
-    "chars": 66
+    "hash": "7fb62fd64b85e900",
+    "chars": 90
    }
   ],
   "icmp": [
    {
     "file": "audio/steps/icmp-1.mp3",
-    "hash": "fc9f3cb1dceaf9c4",
-    "chars": 47
+    "hash": "2199f3ca219e6c58",
+    "chars": 46
    },
    {
     "file": "audio/steps/icmp-2.mp3",
-    "hash": "e1df6990cc0ddc83",
-    "chars": 76
+    "hash": "4aaa9094d77b311d",
+    "chars": 92
    },
    {
     "file": "audio/steps/icmp-3.mp3",
-    "hash": "e2c28f24dd7a9844",
-    "chars": 74
+    "hash": "921f8f44dc3d74bb",
+    "chars": 104
    },
    {
     "file": "audio/steps/icmp-4.mp3",
-    "hash": "157093183f468646",
-    "chars": 58
+    "hash": "92ae8927cfd5a0d6",
+    "chars": 122
    },
    {
     "file": "audio/steps/icmp-5.mp3",
-    "hash": "61f68d423df62de5",
-    "chars": 49
+    "hash": "c4ed31400fb9e1cf",
+    "chars": 56
    },
    {
     "file": "audio/steps/icmp-6.mp3",
-    "hash": "85bc6938932ab2dd",
-    "chars": 33
+    "hash": "cc3e5e294b598e01",
+    "chars": 60
    },
    {
     "file": "audio/steps/icmp-7.mp3",
-    "hash": "95dd0cc23cc8af08",
+    "hash": "b21a21ed57f88460",
     "chars": 66
    },
    {
     "file": "audio/steps/icmp-8.mp3",
-    "hash": "3fea871b48d9db59",
-    "chars": 98
+    "hash": "3ce26ce08d57fc4a",
+    "chars": 143
    }
   ],
   "ports": [
    {
     "file": "audio/steps/ports-1.mp3",
-    "hash": "010fde7ccda0ea0c",
-    "chars": 97
+    "hash": "7afe3868ecd165fc",
+    "chars": 88
    },
    {
     "file": "audio/steps/ports-2.mp3",
-    "hash": "e378e4f26b8416be",
-    "chars": 120
+    "hash": "c5cd47593a919202",
+    "chars": 141
    },
    {
     "file": "audio/steps/ports-3.mp3",
-    "hash": "9a204c6ac9d3e72a",
-    "chars": 87
+    "hash": "6b88a623c045e9d7",
+    "chars": 122
    },
    {
     "file": "audio/steps/ports-4.mp3",
-    "hash": "04aabdb1516f99c0",
-    "chars": 104
+    "hash": "5eb926dc5b652921",
+    "chars": 90
    },
    {
     "file": "audio/steps/ports-5.mp3",
-    "hash": "649f2bd3971c7557",
-    "chars": 106
+    "hash": "ef2a7548db3f9311",
+    "chars": 124
    }
   ],
   "tcp": [
    {
     "file": "audio/steps/tcp-1.mp3",
-    "hash": "85b81a02daaea0b7",
-    "chars": 80
-   },
-   {
-    "file": "audio/steps/tcp-2.mp3",
-    "hash": "464718ee30aeea2f",
-    "chars": 84
-   },
-   {
-    "file": "audio/steps/tcp-3.mp3",
-    "hash": "4e07b5a82f909f71",
-    "chars": 76
-   },
-   {
-    "file": "audio/steps/tcp-4.mp3",
-    "hash": "30c6f77d5df1c901",
-    "chars": 65
-   },
-   {
-    "file": "audio/steps/tcp-5.mp3",
-    "hash": "82fc740ad01b3cf7",
-    "chars": 33
-   },
-   {
-    "file": "audio/steps/tcp-6.mp3",
-    "hash": "0fcbab0f47c983a4",
-    "chars": 60
-   },
-   {
-    "file": "audio/steps/tcp-7.mp3",
-    "hash": "52c73b5827a895a6",
-    "chars": 103
-   },
-   {
-    "file": "audio/steps/tcp-8.mp3",
-    "hash": "ad398eec6cb88ba4",
-    "chars": 56
-   },
-   {
-    "file": "audio/steps/tcp-9.mp3",
-    "hash": "0910941daa1cc255",
+    "hash": "57c6dc42161819b7",
     "chars": 87
    },
    {
+    "file": "audio/steps/tcp-2.mp3",
+    "hash": "2d515f6ba752efd4",
+    "chars": 89
+   },
+   {
+    "file": "audio/steps/tcp-3.mp3",
+    "hash": "805872b966652e44",
+    "chars": 105
+   },
+   {
+    "file": "audio/steps/tcp-4.mp3",
+    "hash": "4ad9929b2d595bee",
+    "chars": 104
+   },
+   {
+    "file": "audio/steps/tcp-5.mp3",
+    "hash": "0e7953f08513453e",
+    "chars": 94
+   },
+   {
+    "file": "audio/steps/tcp-6.mp3",
+    "hash": "333bbdf5804541cc",
+    "chars": 80
+   },
+   {
+    "file": "audio/steps/tcp-7.mp3",
+    "hash": "03e599bd5bacfc34",
+    "chars": 128
+   },
+   {
+    "file": "audio/steps/tcp-8.mp3",
+    "hash": "dc6cecaff7ec971b",
+    "chars": 69
+   },
+   {
+    "file": "audio/steps/tcp-9.mp3",
+    "hash": "a25bb4f1ceb88c8c",
+    "chars": 99
+   },
+   {
     "file": "audio/steps/tcp-10.mp3",
-    "hash": "3ebf164910e7e432",
-    "chars": 66
+    "hash": "31608f68d0d5e5f3",
+    "chars": 72
    },
    {
     "file": "audio/steps/tcp-11.mp3",
-    "hash": "aa877f81a14f8d08",
-    "chars": 113
+    "hash": "615bdc0bcdf6be9d",
+    "chars": 145
    }
   ],
   "udp": [
    {
     "file": "audio/steps/udp-1.mp3",
-    "hash": "d4632efeb9c49908",
-    "chars": 72
+    "hash": "76aeb32f9a9ee154",
+    "chars": 105
    },
    {
     "file": "audio/steps/udp-2.mp3",
-    "hash": "c053e7760d7d20f1",
-    "chars": 101
+    "hash": "0d071e5c2a886e6c",
+    "chars": 108
    },
    {
     "file": "audio/steps/udp-3.mp3",
-    "hash": "3df588cb0589e451",
-    "chars": 56
+    "hash": "ec0accdd5da7ed70",
+    "chars": 92
    },
    {
     "file": "audio/steps/udp-4.mp3",
-    "hash": "5739fb35f2f144ed",
-    "chars": 33
+    "hash": "c58a9a64193a1153",
+    "chars": 92
    },
    {
     "file": "audio/steps/udp-5.mp3",
-    "hash": "0aa0633a748d1137",
-    "chars": 94
+    "hash": "b2e92f97b222bb1a",
+    "chars": 125
    }
   ],
   "dns": [
    {
     "file": "audio/steps/dns-1.mp3",
-    "hash": "fc11d21c94031813",
-    "chars": 93
+    "hash": "3c9bbfdaa155ae21",
+    "chars": 123
    },
    {
     "file": "audio/steps/dns-2.mp3",
-    "hash": "ca2d897624e5a976",
-    "chars": 49
+    "hash": "f7e297168adbfbf6",
+    "chars": 86
    },
    {
     "file": "audio/steps/dns-3.mp3",
-    "hash": "202b80fc7ae9cc59",
-    "chars": 82
+    "hash": "be7ecb8668cab786",
+    "chars": 94
    },
    {
     "file": "audio/steps/dns-4.mp3",
-    "hash": "e296f9742c157c26",
-    "chars": 32
+    "hash": "1d989fe154280aea",
+    "chars": 49
    },
    {
     "file": "audio/steps/dns-5.mp3",
-    "hash": "c26a5946fda77fea",
-    "chars": 61
+    "hash": "ec61e73f8e49c9b4",
+    "chars": 100
    },
    {
     "file": "audio/steps/dns-6.mp3",
-    "hash": "89118860a2a8d583",
-    "chars": 43
+    "hash": "4b09c588c07e5dd8",
+    "chars": 69
    },
    {
     "file": "audio/steps/dns-7.mp3",
-    "hash": "8f3bd8cc342a020d",
-    "chars": 58
+    "hash": "bf426c4e0f16f34d",
+    "chars": 88
    },
    {
     "file": "audio/steps/dns-8.mp3",
-    "hash": "d437e35930486b0d",
-    "chars": 66
+    "hash": "88ca7fe50385eefa",
+    "chars": 69
    },
    {
     "file": "audio/steps/dns-9.mp3",
-    "hash": "8cc79edd969167aa",
-    "chars": 109
+    "hash": "5e5b4f6c10db3aff",
+    "chars": 156
    }
   ],
   "http": [
    {
     "file": "audio/steps/http-1.mp3",
-    "hash": "720d21b05b196cb2",
-    "chars": 106
+    "hash": "0b0b6b73041a76b1",
+    "chars": 139
    },
    {
     "file": "audio/steps/http-2.mp3",
-    "hash": "6e1da42eb0759b98",
-    "chars": 82
+    "hash": "ec4926ba86899701",
+    "chars": 101
    },
    {
     "file": "audio/steps/http-3.mp3",
-    "hash": "fb933738105db80b",
-    "chars": 40
+    "hash": "de6687bd55be0ab8",
+    "chars": 77
    },
    {
     "file": "audio/steps/http-4.mp3",
-    "hash": "8f27952215f79982",
-    "chars": 78
+    "hash": "c33676c65db36da1",
+    "chars": 76
    },
    {
     "file": "audio/steps/http-5.mp3",
-    "hash": "db6209f92dfbe6c6",
-    "chars": 118
+    "hash": "6f4e623d5d484f6e",
+    "chars": 108
    },
    {
     "file": "audio/steps/http-6.mp3",
-    "hash": "2f1a617b9c07b2f2",
-    "chars": 69
+    "hash": "309e2c2f2ba82355",
+    "chars": 95
    }
   ],
   "tls": [
    {
     "file": "audio/steps/tls-1.mp3",
-    "hash": "7be2fa3afdd8d9b6",
-    "chars": 100
+    "hash": "3916897aa2bb4ed4",
+    "chars": 120
    },
    {
     "file": "audio/steps/tls-2.mp3",
-    "hash": "bc84fa056d1e13f7",
-    "chars": 124
+    "hash": "306a1ee0d66aad2b",
+    "chars": 195
    },
    {
     "file": "audio/steps/tls-3.mp3",
-    "hash": "8518cc7780ba66e3",
-    "chars": 108
+    "hash": "743e68c4d5acb79e",
+    "chars": 153
    },
    {
     "file": "audio/steps/tls-4.mp3",
-    "hash": "7066b148c6279f13",
-    "chars": 98
+    "hash": "40a32cf4a8f72d2f",
+    "chars": 173
    },
    {
     "file": "audio/steps/tls-5.mp3",
-    "hash": "e86b4c83f840ba29",
-    "chars": 57
+    "hash": "f8dc77f1fa2a4a65",
+    "chars": 79
    },
    {
     "file": "audio/steps/tls-6.mp3",
-    "hash": "ca3d9b4b91bf08ba",
-    "chars": 93
+    "hash": "83dcba27512ceda3",
+    "chars": 81
    },
    {
     "file": "audio/steps/tls-7.mp3",
-    "hash": "6d30c4b9421d4595",
-    "chars": 38
+    "hash": "f4be066aa14bd887",
+    "chars": 75
    }
   ],
   "firewall": [
    {
     "file": "audio/steps/firewall-1.mp3",
-    "hash": "e2d70f747e9b4725",
-    "chars": 62
+    "hash": "7570af953b6a5a6d",
+    "chars": 78
    },
    {
     "file": "audio/steps/firewall-2.mp3",
-    "hash": "80e08c8412108e5c",
-    "chars": 99
+    "hash": "c0cb3f1b8c9cf7a4",
+    "chars": 135
    },
    {
     "file": "audio/steps/firewall-3.mp3",
-    "hash": "43d9c833277e0f3e",
-    "chars": 112
+    "hash": "a25b8e559f8ab18b",
+    "chars": 122
    },
    {
     "file": "audio/steps/firewall-4.mp3",
-    "hash": "93c4cade62733f56",
-    "chars": 46
+    "hash": "829bc8f7ec71c373",
+    "chars": 72
    },
    {
     "file": "audio/steps/firewall-5.mp3",
-    "hash": "72e7cbdbd131fa0f",
-    "chars": 113
+    "hash": "0eb024540b781049",
+    "chars": 131
    }
   ],
   "vpn": [
    {
     "file": "audio/steps/vpn-1.mp3",
-    "hash": "cdbef580529b4dee",
-    "chars": 98
+    "hash": "02979c4847422f73",
+    "chars": 80
    },
    {
     "file": "audio/steps/vpn-2.mp3",
-    "hash": "0332131b1451a0a5",
-    "chars": 108
+    "hash": "a2fd4fd634fa79c6",
+    "chars": 175
    },
    {
     "file": "audio/steps/vpn-3.mp3",
-    "hash": "43dd23c7214d6d3a",
-    "chars": 116
+    "hash": "f54a99139e93a229",
+    "chars": 141
    },
    {
     "file": "audio/steps/vpn-4.mp3",
-    "hash": "78e8ad85263190f5",
-    "chars": 126
+    "hash": "b7d138f50176f44f",
+    "chars": 90
    },
    {
     "file": "audio/steps/vpn-5.mp3",
-    "hash": "f70e0f9d67a723c4",
-    "chars": 103
+    "hash": "bef816824df2e280",
+    "chars": 138
    }
   ],
   "proxy": [
    {
     "file": "audio/steps/proxy-1.mp3",
-    "hash": "87955b4015eca02b",
-    "chars": 111
+    "hash": "dd01b87f958b119f",
+    "chars": 132
    },
    {
     "file": "audio/steps/proxy-2.mp3",
-    "hash": "c743258b6190a79a",
-    "chars": 101
+    "hash": "9f5000072615521d",
+    "chars": 102
    },
    {
     "file": "audio/steps/proxy-3.mp3",
-    "hash": "c02c43bd18254dfe",
-    "chars": 112
+    "hash": "3663f945dd642219",
+    "chars": 167
    },
    {
     "file": "audio/steps/proxy-4.mp3",
-    "hash": "9c0568626e33671f",
-    "chars": 45
+    "hash": "efb4393e5ff0c852",
+    "chars": 88
    },
    {
     "file": "audio/steps/proxy-5.mp3",
-    "hash": "dc898ddc8d62d833",
-    "chars": 70
+    "hash": "407069f1782d866c",
+    "chars": 124
    },
    {
     "file": "audio/steps/proxy-6.mp3",
-    "hash": "7586f6ab280e1f1e",
-    "chars": 82
+    "hash": "472a8776fd394a0b",
+    "chars": 94
    }
   ],
   "load-balancer": [
    {
     "file": "audio/steps/load-balancer-1.mp3",
-    "hash": "e93d3d4277fb7ac6",
-    "chars": 37
+    "hash": "ca632c6ca93501cf",
+    "chars": 77
    },
    {
     "file": "audio/steps/load-balancer-2.mp3",
-    "hash": "80a10d8738d0bf91",
-    "chars": 24
+    "hash": "062778bd186aa0c6",
+    "chars": 49
    },
    {
     "file": "audio/steps/load-balancer-3.mp3",
-    "hash": "111170eec2f437d3",
-    "chars": 24
+    "hash": "553489a636a3d422",
+    "chars": 50
    },
    {
     "file": "audio/steps/load-balancer-4.mp3",
-    "hash": "96a6b3f712b18ed2",
-    "chars": 59
+    "hash": "364296322d9f4d26",
+    "chars": 95
    },
    {
     "file": "audio/steps/load-balancer-5.mp3",
-    "hash": "0207b44ac14d8900",
-    "chars": 54
+    "hash": "ed0772102d781d3c",
+    "chars": 82
    },
    {
     "file": "audio/steps/load-balancer-6.mp3",
-    "hash": "2cce59ffa8b93c5c",
-    "chars": 44
+    "hash": "dafaba9f13a9e354",
+    "chars": 52
    },
    {
     "file": "audio/steps/load-balancer-7.mp3",
-    "hash": "3961df191d2114d1",
-    "chars": 24
+    "hash": "9bd07df83eb28ede",
+    "chars": 73
    },
    {
     "file": "audio/steps/load-balancer-8.mp3",
-    "hash": "32e0301bcd869ec1",
-    "chars": 62
+    "hash": "b3dc97e543d09d64",
+    "chars": 86
    }
   ],
   "packet-journey": [
    {
     "file": "audio/steps/packet-journey-1.mp3",
-    "hash": "712b0311ff488943",
-    "chars": 79
+    "hash": "6aec8eb73b652584",
+    "chars": 94
    },
    {
     "file": "audio/steps/packet-journey-2.mp3",
-    "hash": "3064c0871311bc99",
-    "chars": 89
+    "hash": "78b7db90f570fe9e",
+    "chars": 109
    },
    {
     "file": "audio/steps/packet-journey-3.mp3",
-    "hash": "f486ceae16356028",
-    "chars": 65
+    "hash": "7fb2a0d6a4e81e18",
+    "chars": 98
    },
    {
     "file": "audio/steps/packet-journey-4.mp3",
-    "hash": "73380b8a6d3ec5b4",
-    "chars": 45
+    "hash": "60acd5727a40848c",
+    "chars": 60
    },
    {
     "file": "audio/steps/packet-journey-5.mp3",
-    "hash": "7c6c077c9a1185a9",
-    "chars": 105
+    "hash": "e387844dd4cd8f1e",
+    "chars": 142
    },
    {
     "file": "audio/steps/packet-journey-6.mp3",
-    "hash": "e868258dc320b59c",
-    "chars": 64
+    "hash": "bedd3174125c5c7b",
+    "chars": 56
    },
    {
     "file": "audio/steps/packet-journey-7.mp3",
-    "hash": "42059d2203018437",
-    "chars": 87
+    "hash": "d253d33d20441a55",
+    "chars": 77
    },
    {
     "file": "audio/steps/packet-journey-8.mp3",
-    "hash": "6adeb52d7a6bd4ce",
-    "chars": 72
+    "hash": "8df7a08dc73e9be4",
+    "chars": 103
    },
    {
     "file": "audio/steps/packet-journey-9.mp3",
-    "hash": "820a45fb942460e5",
-    "chars": 100
+    "hash": "f9ceb5e6e0065815",
+    "chars": 171
    }
   ]
  },
