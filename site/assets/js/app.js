@@ -72,12 +72,13 @@
   function renderHome() {
     var nextUp = order.find(function (c) { return !done.has(c.id); }) || order[0];
     main.innerHTML =
-      '<section class="hero">' +
+      '<section class="hero"><div class="hero-main">' +
       '<p class="eyebrow">Networking 101 → 201</p>' +
       '<h1>Learn networking from the cable to the cloud.</h1>' +
       '<p class="lead">' + order.length + ' concepts, each with an animated diagram you can step through, a plain-language explanation, a basic and an intermediate example, and a link to the official standard (RFC, IEEE, ISO).</p>' +
       '<div class="cta"><a class="btn primary" href="#/c/' + nextUp.id + '">' + (done.size ? 'Continue: ' + esc(nextUp.title) : 'Start with #1 · ' + esc(order[0].title)) + ' →</a><a class="btn" href="#/map">Explore the concept map</a></div>' +
-      progressBar() + '<p class="visits" id="visits" hidden><span aria-hidden="true">👥</span> <b>…</b> visits from learners so far</p></section>' +
+      progressBar() + '</div>' +
+      '<aside class="visit-card" id="visits" hidden aria-live="polite"><span class="vc-live"><i></i>Live count</span><b class="vc-num">…</b><span class="vc-label">visits from learners</span><span class="vc-sub">and counting</span></aside></section>' +
       '<section class="how"><div class="card"><h3>1 · Follow the path</h3><p>Tracks are ordered so every concept only depends on what came before. “Learn first” on each page tells you what to read beforehand.</p></div>' +
       '<div class="card"><h3>2 · Watch, then pause</h3><p>Every page has a moving diagram. Use ⏭ to step through one stage at a time and read the caption.</p></div>' +
       '<div class="card"><h3>3 · Try it, check it</h3><p>Run the example commands on your own machine, answer “Check yourself”, then mark the concept as learned.</p></div></section>' +
